@@ -22,6 +22,13 @@ class Magical_Conditional_Display
     private static $instance = null;
 
     /**
+     * Element IDs evaluated as hidden on the current request.
+     *
+     * @var array
+     */
+    private $elements_to_hide = [];
+
+    /**
      * Get instance of the class
      */
     public static function get_instance()
@@ -37,31 +44,76 @@ class Magical_Conditional_Display
      */
     public function __construct()
     {
-
-        // Apply conditions on frontend
+        // Evaluate conditions before element rendering on frontend
         add_action('elementor/frontend/widget/before_render', [$this, 'apply_conditional_display']);
         add_action('elementor/frontend/section/before_render', [$this, 'apply_conditional_display']);
         add_action('elementor/frontend/column/before_render', [$this, 'apply_conditional_display']);
+        add_action('elementor/frontend/container/before_render', [$this, 'apply_conditional_display']);
+
+        // Prevent markup output (wrapper + content) for hidden elements across all element types
+        add_filter('elementor/frontend/widget/should_render', [$this, 'should_render_element'], 999, 2);
+        add_filter('elementor/frontend/section/should_render', [$this, 'should_render_element'], 999, 2);
+        add_filter('elementor/frontend/column/should_render', [$this, 'should_render_element'], 999, 2);
+        add_filter('elementor/frontend/container/should_render', [$this, 'should_render_element'], 999, 2);
+
+        // Mark conditional elements dynamic so Elementor element caching does not serve stale visibility
+        add_filter('elementor/element/is_dynamic_content', [$this, 'filter_dynamic_content'], 10, 3);
     }
 
+    /**
+     * Mark elements with Conditional Display enabled as dynamic for Elementor caching.
+     *
+     * @param bool                   $is_dynamic Whether the element is dynamic.
+     * @param array                  $raw_data   Element raw data.
+     * @param \Elementor\Element_Base $element    Element instance.
+     * @return bool
+     */
+    public function filter_dynamic_content($is_dynamic, $raw_data, $element)
+    {
+        if (!empty($raw_data['settings']['mg_conditional_display_enable']) && 'yes' === $raw_data['settings']['mg_conditional_display_enable']) {
+            return true;
+        }
+        return $is_dynamic;
+    }
 
+    /**
+     * Prevent Elementor from rendering wrapper or inner markup for hidden elements.
+     *
+     * @param bool                   $should_render Whether to render element.
+     * @param \Elementor\Element_Base $element       Element instance.
+     * @return bool
+     */
+    public function should_render_element($should_render, $element)
+    {
+        if (!$should_render) {
+            return false;
+        }
 
+        if ($element && isset($this->elements_to_hide[$element->get_id()])) {
+            return false;
+        }
 
+        return $should_render;
+    }
 
     /**
      * Apply conditional display logic on the frontend
      */
     public function apply_conditional_display($element)
     {
-        $settings = $element->get_settings_for_display();
-
-        // Check if conditional display is enabled
-        if (empty($settings['mg_conditional_display_enable'])) {
+        if (class_exists('\Elementor\Plugin') && \Elementor\Plugin::$instance->editor->is_edit_mode()) {
             return;
         }
 
-        $condition = $settings['mg_conditional_display_condition'];
-        $action = $settings['mg_conditional_action'];
+        $settings = $element->get_settings_for_display();
+
+        // Check if conditional display is enabled
+        if (empty($settings['mg_conditional_display_enable']) || 'yes' !== $settings['mg_conditional_display_enable']) {
+            return;
+        }
+
+        $condition = $settings['mg_conditional_display_condition'] ?? '';
+        $action = $settings['mg_conditional_action'] ?? 'show';
         $should_display = $this->check_condition($condition, $settings);
 
         // If action is 'hide', invert the condition
@@ -71,54 +123,23 @@ class Magical_Conditional_Display
 
         // Hide element if condition is not met
         if (!$should_display) {
-            // Store element ID in static array to track which elements should be hidden
-            static $elements_to_hide = [];
-            $elements_to_hide[$element->get_id()] = true;
-            
-            // For widgets
+            $this->elements_to_hide[$element->get_id()] = true;
+
+            // Widget content fallback for filters/integrations running before should_render
             if ($element->get_type() === 'widget') {
-                // Add filter only once
                 static $widget_filter_added = false;
                 if (!$widget_filter_added) {
-                    add_filter('elementor/widget/render_content', function($content, $widget) use (&$elements_to_hide) {
-                        if (isset($elements_to_hide[$widget->get_id()])) {
-                            return ''; // Return empty content
+                    add_filter('elementor/widget/render_content', function ($content, $widget) {
+                        if (isset($this->elements_to_hide[$widget->get_id()])) {
+                            return '';
                         }
                         return $content;
                     }, 999, 2);
                     $widget_filter_added = true;
                 }
-            } 
-            // For sections
-            elseif ($element->get_type() === 'section') {
-                // Add filter only once
-                static $section_filter_added = false;
-                if (!$section_filter_added) {
-                    add_filter('elementor/section/render_content', function($content, $section) use (&$elements_to_hide) {
-                        if (isset($elements_to_hide[$section->get_id()])) {
-                            return ''; // Return empty content
-                        }
-                        return $content;
-                    }, 999, 2);
-                    $section_filter_added = true;
-                }
             }
-            // For columns
-            elseif ($element->get_type() === 'column') {
-                // Add filter only once
-                static $column_filter_added = false;
-                if (!$column_filter_added) {
-                    add_filter('elementor/column/render_content', function($content, $column) use (&$elements_to_hide) {
-                        if (isset($elements_to_hide[$column->get_id()])) {
-                            return ''; // Return empty content
-                        }
-                        return $content;
-                    }, 999, 2);
-                    $column_filter_added = true;
-                }
-            }
-            
-            // As a fallback, also add CSS to hide the element
+
+            // CSS fallback if any downstream filter re-enables rendering
             $element->add_render_attribute('_wrapper', 'style', 'display: none !important;');
         }
     }

@@ -228,7 +228,7 @@ class Magical_Addons_REST_API {
         $extra = get_option( 'magical_extra', array() );
         $extra = wp_parse_args( $extra, $defaults->get_extra_defaults() );
 
-        $role_manager = get_option( 'magical_role_manager', array() );
+        $role_manager = $this->get_populated_role_manager();
 
         return rest_ensure_response( array(
             'widgets'      => $widgets,
@@ -265,6 +265,11 @@ class Magical_Addons_REST_API {
         if ( isset( $params['extra'] ) && is_array( $params['extra'] ) ) {
             $extra = $this->sanitize_extra_settings( $params['extra'] );
             update_option( 'magical_extra', $extra );
+        }
+
+        // Save role manager settings when included
+        if ( isset( $params['roleManager'] ) && is_array( $params['roleManager'] ) ) {
+            $this->save_role_manager_data( $params['roleManager'] );
         }
 
         return rest_ensure_response( array(
@@ -328,7 +333,7 @@ class Magical_Addons_REST_API {
      * @return WP_REST_Response
      */
     public function get_role_manager( $request ) {
-        $role_manager = get_option( 'magical_role_manager', array() );
+        $role_manager = $this->get_populated_role_manager();
         $roles = $this->get_editable_roles();
 
         return rest_ensure_response( array(
@@ -347,14 +352,120 @@ class Magical_Addons_REST_API {
         $params = $request->get_json_params();
 
         if ( isset( $params['roleManager'] ) && is_array( $params['roleManager'] ) ) {
-            $role_manager = $this->sanitize_role_manager_settings( $params['roleManager'] );
-            update_option( 'magical_role_manager', $role_manager );
+            $this->save_role_manager_data( $params['roleManager'] );
         }
 
         return rest_ensure_response( array(
             'success' => true,
             'message' => __( 'Role manager settings saved.', 'magical-addons-for-elementor' ),
         ) );
+    }
+
+    /**
+     * Get managed role capabilities split by tier.
+     *
+     * @return array
+     */
+    private function get_managed_role_capabilities() {
+        return array(
+            'free' => array(
+                'publish_posts',
+                'publish_pages',
+            ),
+            'pro'  => array(
+                'edit_posts',
+                'edit_pages',
+                'upload_files',
+                'elementor_editor',
+                'theme_builder',
+                'template_library',
+                'magical_widgets',
+            ),
+        );
+    }
+
+    /**
+     * Populate unset role manager capabilities from live WordPress WP_Role objects.
+     *
+     * @return array
+     */
+    private function get_populated_role_manager() {
+        $saved = get_option( 'magical_role_manager', array() );
+        if ( ! is_array( $saved ) ) {
+            $saved = array();
+        }
+
+        $caps = $this->get_managed_role_capabilities();
+        $all_caps = array_merge( $caps['free'], $caps['pro'] );
+        $populated = array();
+
+        foreach ( array_keys( $this->get_editable_roles() ) as $role_key ) {
+            if ( 'administrator' === $role_key ) {
+                continue;
+            }
+
+            $wp_role = get_role( $role_key );
+            $saved_role = isset( $saved[ $role_key ] ) && is_array( $saved[ $role_key ] ) ? $saved[ $role_key ] : array();
+            $populated[ $role_key ] = array();
+
+            foreach ( $all_caps as $cap ) {
+                if ( array_key_exists( $cap, $saved_role ) ) {
+                    $populated[ $role_key ][ $cap ] = (bool) $saved_role[ $cap ];
+                } else {
+                    $populated[ $role_key ][ $cap ] = $wp_role ? (bool) $wp_role->has_cap( $cap ) : false;
+                }
+            }
+        }
+
+        return $populated;
+    }
+
+    /**
+     * Persist role manager option and synchronize capabilities on WordPress WP_Role objects.
+     *
+     * @param array $raw_role_manager Raw role manager payload.
+     * @return array Sanitized and persisted role manager map.
+     */
+    private function save_role_manager_data( $raw_role_manager ) {
+        $is_pro = (bool) get_option( 'mgporv_active', false );
+        $caps = $this->get_managed_role_capabilities();
+        $sanitized = $this->sanitize_role_manager_settings( $raw_role_manager );
+        $current = $this->get_populated_role_manager();
+
+        foreach ( $sanitized as $role_key => $role_caps ) {
+            if ( 'administrator' === $role_key || ! is_array( $role_caps ) ) {
+                continue;
+            }
+
+            $wp_role = get_role( $role_key );
+            if ( ! isset( $current[ $role_key ] ) || ! is_array( $current[ $role_key ] ) ) {
+                $current[ $role_key ] = array();
+            }
+
+            foreach ( $role_caps as $cap => $enabled ) {
+                $is_free_cap = in_array( $cap, $caps['free'], true );
+                $is_pro_cap = in_array( $cap, $caps['pro'], true );
+
+                if ( ! $is_free_cap && ! ( $is_pro_cap && $is_pro ) ) {
+                    continue;
+                }
+
+                $enabled = (bool) $enabled;
+                $current[ $role_key ][ $cap ] = $enabled;
+
+                if ( $wp_role ) {
+                    if ( $enabled ) {
+                        $wp_role->add_cap( $cap );
+                    } else {
+                        $wp_role->remove_cap( $cap );
+                    }
+                }
+            }
+        }
+
+        update_option( 'magical_role_manager', $current );
+
+        return $current;
     }
 
     /**
@@ -427,10 +538,12 @@ class Magical_Addons_REST_API {
     private function sanitize_role_manager_settings( $settings ) {
         $sanitized = array();
         $valid_roles = array_keys( $this->get_editable_roles() );
+        $caps = $this->get_managed_role_capabilities();
+        $allowed_caps = array_merge( $caps['free'], $caps['pro'] );
 
         foreach ( $settings as $role => $features ) {
             $role = sanitize_key( $role );
-            if ( ! in_array( $role, $valid_roles, true ) ) {
+            if ( 'administrator' === $role || ! in_array( $role, $valid_roles, true ) ) {
                 continue;
             }
 
@@ -438,6 +551,9 @@ class Magical_Addons_REST_API {
             if ( is_array( $features ) ) {
                 foreach ( $features as $feature => $enabled ) {
                     $feature = sanitize_key( $feature );
+                    if ( ! in_array( $feature, $allowed_caps, true ) ) {
+                        continue;
+                    }
                     $sanitized[ $role ][ $feature ] = (bool) $enabled;
                 }
             }

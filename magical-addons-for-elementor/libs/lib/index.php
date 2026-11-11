@@ -50,7 +50,7 @@ if (!class_exists('Magcial_Addon_Cloud_Library')) {
 		public function include_files()
 		{
 
-			require __DIR__ . '/inc/import.php';
+			require_once __DIR__ . '/inc/import.php';
 		}
 
 		public function editor_script()
@@ -95,49 +95,46 @@ if (!class_exists('Magcial_Addon_Cloud_Library')) {
 
 		function ajax_data()
 		{
-			// Verify nonce for security
+			// Verify nonce and capability for security
 			$nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-			if (!wp_verify_nonce($nonce, 'mg_nonce')) {
+			if (!wp_verify_nonce($nonce, 'mg_nonce') || !current_user_can('edit_posts')) {
 				wp_die('Security check failed');
 			}
-
-			$direct_data = json_decode(wp_remote_retrieve_body(wp_safe_remote_get(self::$plugin_data['remote_site'] . '/wp-json/mg/v1/' . self::$plugin_data['widget'] . '/')), true);
 
 			$post_type = isset($_POST['data']['type']) ? sanitize_text_field(wp_unslash($_POST['data']['type'])) : '';
 			$option_type = $this->choose_option_table($post_type);
 			$nav = '';
 			$data = get_option('mgaddon_ready_items');
+			$products = array();
 
-			if ($data) {
+			if (is_array($data) && isset($data[$option_type]) && is_array($data[$option_type])) {
 				$products = $data[$option_type];
 			} else {
-				$products = $direct_data[$option_type];
+				$remote_url = trailingslashit(self::$plugin_data['remote_site']) . 'wp-json/mg/v1/' . self::$plugin_data['widget'] . '/';
+				$response = wp_safe_remote_get($remote_url);
+				if (!is_wp_error($response) && 200 === wp_remote_retrieve_response_code($response)) {
+					$direct_data = json_decode(wp_remote_retrieve_body($response), true);
+					if (is_array($direct_data) && isset($direct_data[$option_type]) && is_array($direct_data[$option_type])) {
+						$products = $direct_data[$option_type];
+						update_option('mgaddon_ready_items', $direct_data, false);
+					}
+				}
 			}
-
 
 			if (is_array($products)) {
 
 				$category = isset($_POST['data']['category']) ? sanitize_text_field(wp_unslash($_POST['data']['category'])) : '';
-				$page_number = isset($_POST['data']['page']) ? esc_attr(sanitize_text_field(wp_unslash($_POST['data']['page']))) : '1';
+				$page_number = isset($_POST['data']['page']) ? absint(wp_unslash($_POST['data']['page'])) : 1;
+				$current_page = max(1, $page_number);
 				$search = isset($_POST['data']['search']) ? sanitize_text_field(wp_unslash($_POST['data']['search'])) : '';
 				$limit = 30;
-				$offset = 0;
+				$offset = ($current_page * $limit) - $limit;
 
-				$current_page = 1;
-				if (isset($page_number)) {
-					$current_page = (int)$page_number;
-					$offset = ($current_page * $limit) - $limit;
-				}
-				$search_filter = strtolower($search);
-				//$paged = $total_products > count($paged_products) ? true : false;
-
-				if (!empty($search_filter)) {
+				if ('' !== $search) {
 					$filtered_products = array();
 					foreach ($products as $product) {
-						if (!empty($search_filter)) {
-							if (preg_match("/{$search_filter}/", strtolower($product['name']))) {
-								$filtered_products[] = $product;
-							}
+						if (isset($product['name']) && false !== stripos($product['name'], $search)) {
+							$filtered_products[] = $product;
 						}
 					}
 

@@ -50,8 +50,13 @@ class Post_Custom_Field_Tag extends Tag {
 	}
 
 	public function render() {
-		$key = $this->get_settings('custom_key');
-		if (empty($key)) {
+		$key = trim(sanitize_text_field((string) $this->get_settings('custom_key')));
+		if ('' === $key) {
+			return;
+		}
+
+		// Block protected WordPress/Elementor internal meta keys (e.g., _elementor_data, _wp_*)
+		if (0 === strpos($key, '_') || is_protected_meta($key, 'post')) {
 			return;
 		}
 
@@ -65,27 +70,74 @@ class Post_Custom_Field_Tag extends Tag {
 		// If ACF is active, check get_field first for formatted values
 		if (function_exists('get_field')) {
 			$acf_value = get_field($key, $post_id);
-			if (!empty($acf_value)) {
-				if (is_array($acf_value)) {
-					$value = implode(', ', array_map('strval', $acf_value));
-				} else {
-					$value = (string) $acf_value;
-				}
+			if (null !== $acf_value && false !== $acf_value && '' !== $acf_value && [] !== $acf_value) {
+				$value = $this->format_meta_value($acf_value);
 			}
 		}
 
-		// Fallback to standard get_post_meta
-		if (empty($value)) {
-			$meta_val = get_post_meta($post_id, sanitize_key($key), true);
-			if (!empty($meta_val)) {
-				if (is_array($meta_val)) {
-					$value = implode(', ', array_map('strval', $meta_val));
-				} else {
-					$value = (string) $meta_val;
-				}
+		// Fallback to standard get_post_meta preserving original key case
+		if ('' === $value) {
+			$meta_val = get_post_meta($post_id, $key, true);
+			if (null !== $meta_val && false !== $meta_val && '' !== $meta_val && [] !== $meta_val) {
+				$value = $this->format_meta_value($meta_val);
 			}
 		}
 
-		echo wp_kses_post($value);
+		if ('' !== $value) {
+			echo wp_kses_post($value);
+		}
+	}
+
+	/**
+	 * Safely format scalar, array, or WordPress object meta values to a display string.
+	 *
+	 * @param mixed $raw Raw meta/ACF value.
+	 * @return string
+	 */
+	private function format_meta_value($raw) {
+		if (null === $raw || false === $raw || '' === $raw) {
+			return '';
+		}
+
+		if (is_scalar($raw)) {
+			return (string) $raw;
+		}
+
+		if (is_array($raw)) {
+			if (isset($raw['url']) && is_scalar($raw['url'])) {
+				return (string) $raw['url'];
+			}
+			if (isset($raw['label']) && is_scalar($raw['label'])) {
+				return (string) $raw['label'];
+			}
+
+			$parts = [];
+			foreach ($raw as $item) {
+				$formatted = $this->format_meta_value($item);
+				if ('' !== $formatted) {
+					$parts[] = $formatted;
+				}
+			}
+
+			return implode(', ', $parts);
+		}
+
+		if (is_object($raw)) {
+			if ($raw instanceof \WP_Post) {
+				return (string) $raw->post_title;
+			}
+			if ($raw instanceof \WP_Term) {
+				return (string) $raw->name;
+			}
+			if ($raw instanceof \WP_User) {
+				return (string) $raw->display_name;
+			}
+			if (method_exists($raw, '__toString')) {
+				return (string) $raw;
+			}
+			return '';
+		}
+
+		return '';
 	}
 }

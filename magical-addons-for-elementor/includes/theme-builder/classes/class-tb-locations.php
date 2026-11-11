@@ -81,13 +81,31 @@ if ( ! class_exists( 'MgTB_Locations' ) ) {
 		}
 
 		/**
-		 * Whether a document is a publish theme template.
+		 * Whether a document is active (published, or explicitly previewed draft/private by an editor).
 		 *
 		 * @param \Elementor\Core\Base\Document $document Document.
 		 * @return bool
 		 */
 		private function is_document_active( $document ) {
-			return $document && 'publish' === get_post_status( $document->get_main_id() );
+			if ( ! $document ) {
+				return false;
+			}
+
+			$doc_id = (int) $document->get_main_id();
+			$status = get_post_status( $doc_id );
+
+			if ( 'publish' === $status ) {
+				return true;
+			}
+
+			if ( isset( $_GET['mgtb_preview_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$preview_id = absint( wp_unslash( $_GET['mgtb_preview_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				if ( $preview_id === $doc_id && in_array( $status, [ 'draft', 'private' ], true ) && current_user_can( 'edit_post', $doc_id ) ) {
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		/**

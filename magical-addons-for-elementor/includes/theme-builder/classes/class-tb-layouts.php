@@ -37,7 +37,6 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 		public static function get_all() {
 			$layouts = [
 				'header'         => [
-					/*
 					[
 						'id'          => 'header-classic',
 						'name'        => __( 'Classic Header', 'magical-addons-for-elementor' ),
@@ -59,10 +58,8 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 						'category'    => 'modern',
 						'preview'     => 'header-cta',
 					],
-					*/
 				],
 				'footer'         => [
-					/*
 					[
 						'id'          => 'footer-minimal',
 						'name'        => __( 'Minimal Footer', 'magical-addons-for-elementor' ),
@@ -84,10 +81,8 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 						'category'    => 'basic',
 						'preview'     => 'footer-bar',
 					],
-					*/
 				],
 				'single-post'    => [
-					/*
 					[
 						'id'          => 'single-post-classic',
 						'name'        => __( 'Classic Layout', 'magical-addons-for-elementor' ),
@@ -116,10 +111,8 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 						'category'    => 'sidebar',
 						'preview'     => 'sidebar-left',
 					],
-					*/
 				],
 				'single-page'    => [
-					/*
 					[
 						'id'          => 'single-page-classic',
 						'name'        => __( 'Classic Layout', 'magical-addons-for-elementor' ),
@@ -134,10 +127,8 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 						'category'    => 'modern',
 						'preview'     => 'single-full',
 					],
-					*/
 				],
 				'archive'        => [
-					/*
 					[
 						'id'          => 'archive-grid',
 						'name'        => __( 'Grid Layout', 'magical-addons-for-elementor' ),
@@ -166,10 +157,8 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 						'category'    => 'sidebar',
 						'preview'     => 'sidebar-left',
 					],
-					*/
 				],
 				'search-results' => [
-					/*
 					[
 						'id'          => 'search-list',
 						'name'        => __( 'Classic List', 'magical-addons-for-elementor' ),
@@ -184,10 +173,8 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 						'category'    => 'modern',
 						'preview'     => 'archive-grid',
 					],
-					*/
 				],
 				'error-404'      => [
-					/*
 					[
 						'id'          => '404-classic',
 						'name'        => __( 'Classic 404', 'magical-addons-for-elementor' ),
@@ -202,7 +189,6 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 						'category'    => 'modern',
 						'preview'     => '404-search',
 					],
-					*/
 				],
 			];
 
@@ -298,7 +284,7 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 
 			// Let Elementor regenerate the template CSS.
 			if ( class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::instance()->files_manager ) ) {
-				\ELEMENTOR\Plugin::instance()->files_manager->clear_cache();
+				\Elementor\Plugin::instance()->files_manager->clear_cache();
 			}
 
 			/**

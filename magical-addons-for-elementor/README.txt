@@ -3,9 +3,9 @@ Contributors: nalam
 Tags: theme builder, elementor, header footer builder, elementor widget, template library
 Donate link: https://wpthemespace.com/donation/
 Requires at least: 6.6
-Tested up to: 7.1
+ested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.3
+Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -302,6 +302,19 @@ e.g.
 
 
 == Changelog ==
+
+= 1.5.4 =
+	* Fixed: Plugin initialization and Elementor/PHP requirement check timing on plugins_loaded.
+	* Security: Enforced manage_options capability on the React Admin menu and edit_posts checks with strict remote URL allowlisting in the Cloud Template Library importer.
+	* Security: Blocked protected private post meta keys in the Post Custom Field dynamic tag and safely handled mixed-case keys and ACF objects/arrays.
+	* Compliance: Bundled GSAP 3.12.5 and ScrollTrigger scripts locally instead of loading from an external CDN.
+	* Improved: Role Manager REST API now syncs WordPress WP_Role capabilities on save and populates initial state from existing role capabilities.
+	* Improved: Added Elementor Container support to Conditional Display and Theme Builder support to Custom CSS via Elementor parse_css.
+	* Improved: Enabled Theme Builder starter layouts and added capability checks with draft/private preview support for mgtb_preview_id.
+	* Improved: Updated React Admin documentation/support links, Project Details widget option compatibility, widget metadata labels, and widget-scoped CSS asset loading.
+	* Fixed: Featured (sticky) and manual ID post filters in Posts Grid and Posts List widgets, Template Insert widget query, and YouTube Shorts/embed URL parsing.
+	* Updated: Alternating admin notice system showcasing Black Friday deals (Up to 83% OFF) and one-click AI Marketing Expert installation from WordPress.org when not installed, with independent 25-day dismissal.
+	* Tested: 100% compatible with WordPress 7.2 and latest Elementor 3.x.
 
 = 1.5.3 =
 	* Security: Restricted Custom Code module and post type exclusively to administrators with 'manage_options' and 'unfiltered_html' capabilities.

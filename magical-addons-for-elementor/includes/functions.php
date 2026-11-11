@@ -121,6 +121,7 @@ function mg_get_extra_option($option, $default = '')
  */
 function mgaddons_taxonomy_list($taxonomy = 'category')
 {
+    $options = array();
     $terms = get_terms(array(
         'taxonomy' => $taxonomy,
         'hide_empty' => true,
@@ -129,8 +130,8 @@ function mgaddons_taxonomy_list($taxonomy = 'category')
         foreach ($terms as $term) {
             $options[$term->slug] = $term->name;
         }
-        return $options;
     }
+    return $options;
 }
 
 
@@ -142,15 +143,20 @@ function mgaddons_post_name($post_type = 'post')
 {
     $options = array();
     $options['0'] = __('Select', 'magical-addons-for-elementor');
-    // $perpage = wooaddons_get_option( 'loadproductlimit', 'wooaddons_others_tabs', '20' );
-    $all_post = array('posts_per_page' => -1, 'post_type' => $post_type);
+    $all_post = array(
+        'posts_per_page' => 200,
+        'post_type'      => $post_type,
+        'orderby'        => 'title',
+        'order'          => 'ASC',
+        'no_found_rows'  => true,
+    );
     $post_terms = get_posts($all_post);
     if (!empty($post_terms) && !is_wp_error($post_terms)) {
         foreach ($post_terms as $term) {
             $options[$term->ID] = $term->post_title;
         }
-        return $options;
     }
+    return $options;
 }
 
 if (!function_exists('mgp_post_author')) :
@@ -222,30 +228,15 @@ endif;
 if (!function_exists('get_mg_youtube_id')) :
     function get_mg_youtube_id($url)
     {
-        $video_id = false;
-
-        $url = wp_parse_url($url);
-        if (strcasecmp($url['host'], 'youtu.be') === 0) {
-            #### (dontcare)://youtu.be/<video id>
-            $video_id = substr($url['path'], 1);
-        } elseif (strcasecmp($url['host'], 'www.youtube.com') === 0) {
-            if (isset($url['query'])) {
-                parse_str($url['query'], $url['query']);
-                if (isset($url['query']['v'])) {
-                    #### (dontcare)://www.youtube.com/(dontcare)?v=<video id>
-                    $video_id = $url['query']['v'];
-                }
-            }
-            if ($video_id == false) {
-                $url['path'] = explode('/', substr($url['path'], 1));
-                if (in_array($url['path'][0], array('e', 'embed', 'v'))) {
-                    #### (dontcare)://www.youtube.com/(whitelist)/<video id>
-                    $video_id = $url['path'][1];
-                }
-            }
+        if (empty($url) || !is_string($url)) {
+            return false;
         }
 
-        return $video_id;
+        if (preg_match('/(?:youtube(?:-nocookie)?\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?|shorts|live)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $url, $matches)) {
+            return $matches[1];
+        }
+
+        return false;
     }
 endif;
 /**
@@ -403,15 +394,21 @@ if (!function_exists('mg_display_posts_name')) {
     {
         $options = array();
         $options['0'] = __('Select', 'magical-addons-for-elementor');
-        // $perpage = mp_display_get_option( 'loadproductlimit', 'mp_display_others_tabs', '20' );
-        $all_post = array('posts_per_page' => -1, 'post_status'    => 'publish', 'post_type' => $post_type);
+        $all_post = array(
+            'posts_per_page' => 200,
+            'post_status'    => 'publish',
+            'post_type'      => $post_type,
+            'orderby'        => 'title',
+            'order'          => 'ASC',
+            'no_found_rows'  => true,
+        );
         $post_terms = get_posts($all_post);
         if (!empty($post_terms) && !is_wp_error($post_terms)) {
             foreach ($post_terms as $term) {
                 $options[$term->ID] = $term->post_title;
             }
-            return $options;
         }
+        return $options;
     }
 }
 

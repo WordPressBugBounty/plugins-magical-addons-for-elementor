@@ -13,14 +13,11 @@ class Magical_Addons_Custom_CSS
         // Add Custom CSS field for Container element
         add_action('elementor/element/container/section_layout/after_section_end', [$this, 'add_custom_css_control'], 10, 2);
 
-        // Output the custom CSS in frontend
-        add_action('elementor/frontend/after_enqueue_styles', [$this, 'print_custom_css']);
+        // Inject custom CSS into Elementor's per-document Post CSS compilation (works on frontend, editor preview, Theme Builder, and Containers)
+        add_action('elementor/element/parse_css', [$this, 'add_post_css'], 10, 2);
 
         // Enqueue JavaScript to update CSS in real-time
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'enqueue_editor_scripts']);
-
-        // Add custom CSS to editor preview
-        add_action('elementor/preview/enqueue_styles', [$this, 'print_custom_css_in_editor']);
     }
 
     // Add Custom CSS Control
@@ -51,70 +48,32 @@ class Magical_Addons_Custom_CSS
         $element->end_controls_section();
     }
 
-    // Output Custom CSS in the Frontend
-    public function print_custom_css()
+    /**
+     * Compile element's Magical Custom CSS into Elementor's Post CSS file.
+     *
+     * @param \Elementor\Core\Files\CSS\Post $post_css Post CSS instance.
+     * @param \Elementor\Element_Base        $element  Element instance.
+     */
+    public function add_post_css($post_css, $element)
     {
-        if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
-            return; // Avoid duplicate output in editor mode
+        if ($post_css instanceof \Elementor\Core\Files\CSS\Dynamic_CSS) {
+            return;
         }
 
-        $post_id = get_the_ID();
-        if (!$post_id) return;
-
-        $document = \Elementor\Plugin::$instance->documents->get($post_id);
-        if ($document) {
-            $elements = $document->get_elements_data();
-            if (is_array($elements)) {
-                $css = $this->get_custom_css_from_elements($elements);
-                if (!empty($css)) {
-                    echo '<style id="magical-custom-css">' . wp_strip_all_tags($css) . '</style>';
-                }
-            }
-        }
-    }
-
-    // Output Custom CSS in the Editor Preview
-    public function print_custom_css_in_editor()
-    {
-        $post_id = get_the_ID();
-        if (!$post_id) return;
-
-        $document = \Elementor\Plugin::$instance->documents->get($post_id);
-        if ($document) {
-            $elements = $document->get_elements_data();
-            if (is_array($elements)) {
-                $css = $this->get_custom_css_from_elements($elements);
-                if (!empty($css)) {
-                    echo '<style id="magical-custom-css-editor">' . wp_strip_all_tags($css) . '</style>';
-                }
-            }
-        }
-    }
-
-    // Retrieve Custom CSS from Elements
-    private function get_custom_css_from_elements($elements)
-    {
-        $css = '';
-
-        foreach ($elements as $element) {
-            if (isset($element['settings']['magical_custom_css']) && !empty($element['settings']['magical_custom_css'])) {
-                $element_css = $element['settings']['magical_custom_css'];
-
-                // Replace 'selector' with the actual element selector
-                $element_id = isset($element['id']) ? $element['id'] : '';
-                if ($element_id) {
-                    $element_css = str_replace('selector', '.elementor-element-' . $element_id, $element_css);
-                }
-
-                $css .= $element_css . "\n";
-            }
-
-            if (!empty($element['elements'])) {
-                $css .= $this->get_custom_css_from_elements($element['elements']);
-            }
+        $element_settings = $element->get_settings();
+        if (empty($element_settings['magical_custom_css'])) {
+            return;
         }
 
-        return $css;
+        $css = trim($element_settings['magical_custom_css']);
+        if (empty($css)) {
+            return;
+        }
+
+        $css = str_replace('selector', $post_css->get_element_unique_selector($element), $css);
+        $css = wp_strip_all_tags($css);
+
+        $post_css->get_stylesheet()->add_raw_css($css);
     }
 
     // Enqueue JavaScript to Apply CSS Live in Elementor Editor

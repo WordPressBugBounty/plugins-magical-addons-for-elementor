@@ -1363,10 +1363,10 @@ class Magical_GSAP_Animations
             if (typeof gsap !== 'undefined' || document.querySelector('script[src*="gsap"]')) return;
             
             var gsapScript = document.createElement('script');
-            gsapScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+            gsapScript.src = '<?php echo esc_url(MAGICAL_ADDON_ASSETS . 'js/gsap/gsap.min.js?ver=3.12.5'); ?>';
             gsapScript.onload = function() {
                 var stScript = document.createElement('script');
-                stScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js';
+                stScript.src = '<?php echo esc_url(MAGICAL_ADDON_ASSETS . 'js/gsap/ScrollTrigger.min.js?ver=3.12.5'); ?>';
                 stScript.onload = function() {
                     var mgScript = document.createElement('script');
                     mgScript.src = '<?php echo esc_url(MAGICAL_ADDON_ASSETS . 'js/gsap/mg-gsap-animations.js?ver=' . MAGICAL_ADDON_VERSION); ?>';
@@ -1420,19 +1420,19 @@ class Magical_GSAP_Animations
      */
     private function register_gsap_scripts()
     {
-        // GSAP Core from CDN - load in header for reliability
+        // GSAP Core (bundled locally) - load in header for reliability
         wp_register_script(
             'gsap',
-            'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
+            MAGICAL_ADDON_ASSETS . 'js/gsap/gsap.min.js',
             [],
             '3.12.5',
             false // Load in header
         );
 
-        // GSAP ScrollTrigger Plugin
+        // GSAP ScrollTrigger Plugin (bundled locally)
         wp_register_script(
             'gsap-scrolltrigger',
-            'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js',
+            MAGICAL_ADDON_ASSETS . 'js/gsap/ScrollTrigger.min.js',
             ['gsap'],
             '3.12.5',
             false // Load in header

@@ -26,16 +26,32 @@ class mgAdminNotice
 
 	function __construct()
 	{
-		// Always add the admin notice directly
+		if (did_action('plugins_loaded') && !doing_action('plugins_loaded')) {
+			$this->check_requirements();
+		} else {
+			// Check requirements after all plugins (including Elementor) have loaded.
+			add_action('plugins_loaded', [$this, 'check_requirements'], 20);
+		}
+	}
+
+	/**
+	 * Check plugin requirements after all plugins have loaded.
+	 *
+	 * @since 1.5.3
+	 * @access public
+	 */
+	public function check_requirements()
+	{
+		// Always add the admin notice directly; method checks did_action('elementor/loaded').
 		add_action('admin_notices', [$this, 'admin_notice_missing_main_plugin']);
-		
+
 		// Only check version requirements if Elementor is active
 		if (did_action('elementor/loaded')) {
 			if (defined('ELEMENTOR_VERSION') && !version_compare(ELEMENTOR_VERSION, self::MINIMUM_ELEMENTOR_VERSION, '>=')) {
 				add_action('admin_notices', [$this, 'admin_notice_minimum_elementor_version']);
 			}
 		}
-		
+
 		// Check for required PHP version
 		if (version_compare(PHP_VERSION, self::MINIMUM_PHP_VERSION, '<')) {
 			add_action('admin_notices', [$this, 'admin_notice_minimum_php_version']);

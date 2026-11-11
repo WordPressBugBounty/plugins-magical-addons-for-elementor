@@ -19,8 +19,6 @@ class magicalWidgetInit
 
 
 		if (mg_get_addons_option('mg_slider', 'on') == 'on') {
-			wp_enqueue_style('swiper');
-			wp_enqueue_style('swiper-style');
 			require_once(MAGICAL_ADDON_PATH . '/includes/widgets/slider/mg-slider.php');
 			$widgets_manager->register(new \MgAddon_slider_lite());
 		}
@@ -46,7 +44,6 @@ class magicalWidgetInit
 			$widgets_manager->register(new \MgAddon_Card_Widget());
 		}
 		if (mg_get_addons_option('mg_hover_card', 'on') == 'on') {
-			wp_enqueue_style('mg-hover-card');
 			require_once(MAGICAL_ADDON_PATH . '/includes/widgets/img-hover-card-widget.php');
 			$widgets_manager->register(new \MgimgHover_Card_Widget());
 		}
@@ -55,7 +52,6 @@ class magicalWidgetInit
 			$widgets_manager->register(new \MgAddon_Pricing_Table());
 		}
 		if (mg_get_addons_option('mg_tabs', 'on') == 'on') {
-			wp_enqueue_style('mg-tabs');
 			require_once(MAGICAL_ADDON_PATH . '/includes/widgets/tabs.php');
 			$widgets_manager->register(new \MgAddon_Tabs());
 		}
@@ -77,7 +73,6 @@ class magicalWidgetInit
 			$widgets_manager->register(new \MgAddon_Team_Member());
 		}
 		if (mg_get_addons_option('mg_timeline', 'on') == 'on') {
-			wp_enqueue_style('mg-timeline');
 			require_once(MAGICAL_ADDON_PATH . '/includes/widgets/timeline/timeline-widget.php');
 			$widgets_manager->register(new \MgAddon_Timeline_Widget());
 		}
@@ -191,7 +186,7 @@ class magicalWidgetInit
 			require_once(MAGICAL_ADDON_PATH . '/includes/widgets/nav-menu/nav-menu.php');
 			$widgets_manager->register(new \MG_Addon_navMenu());
 		}
-		if (mg_get_addons_option('bk_project_details_widget', 'on') == 'on') {
+		if (mg_get_addons_option('mg_project_details', 'on') == 'on' && mg_get_addons_option('bk_project_details_widget', 'on') == 'on') {
 			// project details Widget
 			require_once(MAGICAL_ADDON_PATH . '/includes/widgets/project-details.php');
 			$widgets_manager->register(new \BkProjectDetails());

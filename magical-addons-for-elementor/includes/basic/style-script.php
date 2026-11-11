@@ -32,7 +32,7 @@ class mgAddonsEnqueueFile
 		wp_enqueue_style('venobox',  MAGICAL_ADDON_URL . 'assets/css/venobox.min.css', array(), '1.8.9', 'all');
 
 		//main style
-		wp_enqueue_style('mg-style',  MAGICAL_ADDON_URL . 'assets/css/mg-style.css', array(), time(), 'all');
+		wp_enqueue_style('mg-style',  MAGICAL_ADDON_URL . 'assets/css/mg-style.css', array(), MAGICAL_ADDON_VERSION, 'all');
 	}
 
 	/*

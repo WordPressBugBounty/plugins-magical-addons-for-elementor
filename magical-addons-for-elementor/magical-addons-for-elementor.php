@@ -9,7 +9,7 @@
  * Plugin Name:       Magical Addons For Elementor
  * Plugin URI:        https://wpthemespace.com/product/magical-addons-pro/
  * Description:       Premium addons for Elementor page builder
- * Version:           1.5.3
+ * Version:           1.5.4
  * Author:            Noor alam
  * Author URI:        https://wpthemespace.com/
  * License:           GPL-2.0+
@@ -38,7 +38,7 @@ final class Magical_Addons_Elementor
 	 *
 	 * @var string The plugin version.
 	 */
-	const VERSION = '1.5.3';
+	const VERSION = '1.5.4';
 
 	/**
 	 * Minimum Elementor Version
@@ -109,12 +109,7 @@ final class Magical_Addons_Elementor
 		// Setup WordPress hooks
 		$this->setup_hooks();
 
-		// Check if Elementor is loaded before proceeding with Elementor-dependent features
-		if (!did_action('elementor/loaded')) {
-			return;
-		}
-
-		// Load Elementor-dependent files and initialize
+		// Always register init on plugins_loaded; requirements are checked inside init().
 		add_action('plugins_loaded', [$this, 'init']);
 	}
 
@@ -227,6 +222,19 @@ final class Magical_Addons_Elementor
 	 */
 	public function init()
 	{
+		// Verify Elementor is loaded and version requirements are met (all plugins loaded by plugins_loaded)
+		if (!did_action('elementor/loaded')) {
+			return;
+		}
+
+		if (!defined('ELEMENTOR_VERSION') || !version_compare(ELEMENTOR_VERSION, self::MINIMUM_ELEMENTOR_VERSION, '>=')) {
+			return;
+		}
+
+		if (version_compare(PHP_VERSION, self::MINIMUM_PHP_VERSION, '<')) {
+			return;
+		}
+
 		// Clean up stale pro status if pro plugin is not active
 		if ( get_option( 'mgporv_active', false ) && ! class_exists( 'magicalAddonsProMain' ) ) {
 			delete_option( 'mgporv_active' );

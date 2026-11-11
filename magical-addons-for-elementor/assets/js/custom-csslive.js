@@ -7,6 +7,7 @@
             elementor.hooks.addAction('panel/open_editor/widget', applyCustomCSS);
             elementor.hooks.addAction('panel/open_editor/section', applyCustomCSS);
             elementor.hooks.addAction('panel/open_editor/column', applyCustomCSS);
+            elementor.hooks.addAction('panel/open_editor/container', applyCustomCSS);
             
             // Listen for control changes
             elementor.channels.editor.on('change', handleControlChange);
@@ -41,8 +42,17 @@
         }
         // Update element CSS
         function updateElementCSS(elementId, customCSS) {
-            // Remove any existing style for this element
+            // Remove any existing style for this element in parent & preview iframe
             $('#magical-custom-css-live-' + elementId).remove();
+
+            var $iframe = $('#elementor-preview-iframe');
+            var iframeDoc = $iframe.length ? $iframe[0].contentDocument : null;
+            if (iframeDoc) {
+                var existingIframeStyle = iframeDoc.getElementById('magical-custom-css-iframe-' + elementId);
+                if (existingIframeStyle) {
+                    existingIframeStyle.remove();
+                }
+            }
             
             // If there's CSS to add, process it and append to head
             if (customCSS) {
@@ -59,13 +69,12 @@
                     // Append to document head
                     document.head.appendChild(styleElement);
                     
-                    // Try to apply CSS to the iframe content as well
-                    var $iframe = $('#elementor-preview-iframe');
-                    if ($iframe.length) {
-                        var iframeHead = $iframe.contents().find('head');
-                        var iframeStyle = $('<style id="magical-custom-css-iframe-' + elementId + '">' + customCSS + '</style>');
-                        iframeHead.find('#magical-custom-css-iframe-' + elementId).remove();
-                        iframeHead.append(iframeStyle);
+                    // Apply CSS safely to the preview iframe head as well
+                    if (iframeDoc && iframeDoc.head) {
+                        var iframeStyle = iframeDoc.createElement('style');
+                        iframeStyle.id = 'magical-custom-css-iframe-' + elementId;
+                        iframeStyle.textContent = customCSS;
+                        iframeDoc.head.appendChild(iframeStyle);
                     }
                 } catch (e) {
                     console.error('Error applying custom CSS:', e);

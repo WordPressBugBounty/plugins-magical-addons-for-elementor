@@ -400,9 +400,10 @@ if ( ! class_exists( 'MgTB_Conditions' ) ) {
 			// Forced preview from the admin "Preview" action.
 			if ( isset( $_GET['mgtb_preview_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				$preview_id = absint( wp_unslash( $_GET['mgtb_preview_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				if ( $preview_id ) {
-					$type = get_post_meta( $preview_id, '_elementor_template_type', true );
-					if ( MgTB::get_type_location( $type ) === $location && 'publish' === get_post_status( $preview_id ) ) {
+				if ( $preview_id && current_user_can( 'edit_post', $preview_id ) ) {
+					$type   = get_post_meta( $preview_id, '_elementor_template_type', true );
+					$status = get_post_status( $preview_id );
+					if ( MgTB::get_type_location( $type ) === $location && in_array( $status, [ 'publish', 'draft', 'private' ], true ) ) {
 						return [ $preview_id ];
 					}
 				}

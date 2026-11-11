@@ -91,6 +91,7 @@
                         $('#elementor-editor-wrapper').find('.mg-lib-wrap').hide();
                     },
                     error: function (jqXHR, exception) {
+                        $('.lib-content').removeClass('loading');
                         console.log(exception);
                     }, 
 
@@ -105,6 +106,7 @@
                     url: ajaxurl,
                     data: {
                       action: 'xl_tab_reload_template',
+                      nonce: mg_lib_params.nonce,
                     },
                     success: function(data, textStatus, XMLHttpRequest) {
                         $('.xl-loader').hide();

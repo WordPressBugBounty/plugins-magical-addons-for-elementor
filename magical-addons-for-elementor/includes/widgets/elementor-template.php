@@ -87,20 +87,29 @@ class mg_ElementorTemplate extends Widget_Base
             ]
         );
 
-        $templates_select = [];
+        $templates_select = [
+            '0' => esc_html__('Select Saved Template', 'magical-addons-for-elementor'),
+        ];
 
         // Get All Templates
         $templates = get_posts([
-            'post_type'   => array('elementor_library'),
-            'post_status' => array('publish'),
-            'meta_key'       => '_elementor_template_type',
-            'meta_value'  => ['page', 'section'],
-            'numberposts'  => -1
+            'post_type'      => 'elementor_library',
+            'post_status'    => 'publish',
+            'posts_per_page' => 200,
+            'orderby'        => 'title',
+            'order'          => 'ASC',
+            'no_found_rows'  => true,
+            'meta_query'     => [
+                [
+                    'key'     => '_elementor_template_type',
+                    'value'   => ['page', 'section', 'container'],
+                    'compare' => 'IN',
+                ],
+            ],
         ]);
 
         if (!empty($templates)) {
             foreach ($templates as $template) {
-                $templates_select['0'] = esc_html__('Select Saved Template', 'magical-addons-for-elementor');
                 $templates_select[$template->ID] = esc_html($template->post_title);
             }
         }
@@ -127,11 +136,25 @@ class mg_ElementorTemplate extends Widget_Base
     {
         // Get Settings
         $settings = $this->get_settings();
-        $template_id = $settings['select_template'];
-        if ('' == $settings['select_template'] || get_post_status($template_id) != 'publish') {
+        $template_id = isset($settings['select_template']) ? absint($settings['select_template']) : 0;
+
+        if (!$template_id || 'publish' !== get_post_status($template_id) || 'elementor_library' !== get_post_type($template_id)) {
             echo '<div class="mg-etemplate-not">' . esc_html__('Please select a valid template for display!! If the template list is empty then you need to add template first!!!', 'magical-addons-for-elementor') . '</div>';
-        } else {
-            echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display($settings['select_template'], true); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            return;
         }
+
+        // Prevent direct or nested cyclic recursion
+        static $rendering_stack = [];
+        if ($template_id === get_the_ID() || isset($rendering_stack[$template_id])) {
+            return;
+        }
+
+        if (post_password_required($template_id)) {
+            return;
+        }
+
+        $rendering_stack[$template_id] = true;
+        echo \Elementor\Plugin::instance()->frontend->get_builder_content_for_display($template_id, true); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        unset($rendering_stack[$template_id]);
     }
 }

@@ -96,6 +96,7 @@ class MgAddon_slider_lite extends \Elementor\Widget_Base
     {
         return [
             'swiper',
+            'swiper-style',
         ];
     }
 

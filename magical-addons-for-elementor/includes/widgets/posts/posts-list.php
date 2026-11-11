@@ -1639,12 +1639,8 @@ class mgPostListWidget extends \Elementor\Widget_Base
 
 
                 case 'featured':
-                    $args['tax_query'][] = array(
-                        'taxonomy' => 'product_visibility',
-                        'field'    => 'name',
-                        'terms'    => 'featured',
-                        'operator' => 'IN',
-                    );
+                    $sticky = get_option('sticky_posts');
+                    $args['post__in'] = !empty($sticky) && is_array($sticky) ? $sticky : array(0);
                     break;
 
                 case 'random_order':
@@ -1652,11 +1648,12 @@ class mgPostListWidget extends \Elementor\Widget_Base
                     break;
 
                 case 'show_byid':
-                    $args['post__in'] = $settings['mgpl_product_id'];
+                    $args['post__in'] = !empty($settings['mgpl_product_id']) ? array_map('absint', (array) $settings['mgpl_product_id']) : array(0);
                     break;
 
                 case 'show_byid_manually':
-                    $args['post__in'] = array_map('intval', array_filter(array_map('trim', explode(',', $settings['mgpl_product_ids_manually']))));
+                    $ids = array_values(array_filter(array_map('absint', array_map('trim', explode(',', (string) $settings['mgpl_product_ids_manually'])))));
+                    $args['post__in'] = !empty($ids) ? $ids : array(0);
                     break;
 
                 default: /* Recent */

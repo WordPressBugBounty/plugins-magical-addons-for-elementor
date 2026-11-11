@@ -37,27 +37,32 @@ if (did_action('elementor/loaded')) {
 
 		public function xl_tab_import_data()
 		{
-			if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'mg_nonce')) {
-				wp_send_json_error(array('error' => __('Invalid nonce. You are not allowed to perform this action.', 'magical-addons-for-elementor')), 403);
+			if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'mg_nonce') || !current_user_can('edit_posts')) {
+				wp_send_json_error(array('error' => __('Invalid nonce or insufficient permissions. You are not allowed to perform this action.', 'magical-addons-for-elementor')), 403);
 				wp_die();
 			}
 
 			$id = isset($_POST['id']) ? sanitize_text_field(wp_unslash($_POST['id'])) : '';
-			$remote = isset($_POST['parent_site']) ? esc_url_raw(wp_unslash($_POST['parent_site'])) : '';
-			$end_point = \Magcial_Addon_Cloud_Library::$plugin_data["mgaddon_import_data"];
+			if ('' === $id) {
+				wp_send_json_error(array('message' => __('Invalid template ID.', 'magical-addons-for-elementor')), 400);
+				wp_die();
+			}
 
-			$url = esc_url_raw($remote . 'wp-json/mg/v1/' . $end_point . '/?id=' . urlencode($id));
+			$remote = trailingslashit(\Magcial_Addon_Cloud_Library::$plugin_data['remote_site']);
+			$end_point = \Magcial_Addon_Cloud_Library::$plugin_data['mgaddon_import_data'];
+
+			$url = esc_url_raw($remote . 'wp-json/mg/v1/' . $end_point . '/?id=' . rawurlencode($id));
 			$response = wp_safe_remote_get($url, ['timeout' => 120]);
 
-			if (is_wp_error($response)) {
-				wp_send_json_error(array('message' => __('Failed to fetch data', 'magical-addons-for-elementor')));
+			if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
+				wp_send_json_error(array('message' => __('Failed to fetch data', 'magical-addons-for-elementor')), 502);
 				wp_die();
 			}
 
 			$data = json_decode(wp_remote_retrieve_body($response), true);
 
-			if (!isset($data['content'])) {
-				wp_send_json_error(array('message' => __('Invalid data received', 'magical-addons-for-elementor')));
+			if (!is_array($data) || !isset($data['content']) || !is_array($data['content']) || empty($data['content'])) {
+				wp_send_json_error(array('message' => __('Invalid data received', 'magical-addons-for-elementor')), 400);
 				wp_die();
 			}
 
@@ -66,7 +71,9 @@ if (did_action('elementor/loaded')) {
 			$content = $this->replace_elements_ids($content);
 
 			// Add flag to trigger Elementor's dirty state for publish button
-			$content[0]['isDirty'] = true;
+			if (is_array($content) && isset($content[0]) && is_array($content[0])) {
+				$content[0]['isDirty'] = true;
+			}
 
 			echo wp_json_encode($content);
 			wp_die();

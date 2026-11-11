@@ -32,6 +32,13 @@ class mgAssetsManagement
             '8.4.5',
             'all'
         );
+        wp_register_style(
+            'swiper-style',
+            MAGICAL_ADDON_ASSETS . 'widget-assets/slider/mgs-style.css',
+            [],
+            MAGICAL_ADDON_VERSION,
+            'all'
+        );
         // Paichart JS
         wp_register_style(
             'mgpiechart-css',
@@ -357,19 +364,19 @@ class mgAssetsManagement
             )
         );
 
-        // GSAP Core from CDN
+        // GSAP Core (bundled locally)
         wp_register_script(
             'gsap',
-            'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js',
+            MAGICAL_ADDON_ASSETS . 'js/gsap/gsap.min.js',
             [],
             '3.12.5',
             true
         );
 
-        // GSAP ScrollTrigger Plugin
+        // GSAP ScrollTrigger Plugin (bundled locally)
         wp_register_script(
             'gsap-scrolltrigger',
-            'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js',
+            MAGICAL_ADDON_ASSETS . 'js/gsap/ScrollTrigger.min.js',
             ['gsap'],
             '3.12.5',
             true
