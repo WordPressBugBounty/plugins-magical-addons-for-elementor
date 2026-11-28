@@ -1,9 +1,12 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgAddon_Pricing_Table extends \Elementor\Widget_Base
+class Magical_Addons_Pricing_Table_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -1758,12 +1761,7 @@ class MgAddon_Pricing_Table extends \Elementor\Widget_Base
             <div class="mg-pcicontitle">
                 <?php
                 if ($mg_pr_title && $mgpr_icon_posotion == 'middle') :
-                    printf(
-                        '<%1$s %2$s>%3$s</%1$s>',
-                        mg_validate_html_tag($mg_pr_title_tag),
-                        $this->get_render_attribute_string('mg_pr_title'),
-                        mg_kses_tags($mg_pr_title)
-                    );
+                    echo '<' . tag_escape(magical_addons_validate_html_tag($mg_pr_title_tag)) . ' '; $this->print_render_attribute_string('mg_pr_title'); echo '>' . wp_kses($mg_pr_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_pr_title_tag)) . '>';
                 endif;
                 ?>
                 <?php if ($settings['mg_pr_use_icon'] == 'yes') : ?>
@@ -1771,7 +1769,7 @@ class MgAddon_Pricing_Table extends \Elementor\Widget_Base
 
                         <?php if ($settings['mg_pr_icon_type'] == 'image') : ?>
                             <figure class="mg-pricing-img <?php if ($settings['mgpr_active_absulate'] == 'yes') : ?>mg-absolute<?php endif; ?>">
-                                <?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mg_pr_thumbnail', 'mg_pr_type_image'); ?>
+                                <?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mg_pr_thumbnail', 'mg_pr_type_image')); ?>
                             </figure>
                         <?php else : ?>
                             <div class="mg-pricing-icon <?php if ($settings['mgpr_active_absulate'] == 'yes') : ?>mg-absolute<?php endif; ?>">
@@ -1782,18 +1780,13 @@ class MgAddon_Pricing_Table extends \Elementor\Widget_Base
                 <?php endif; ?>
                 <?php
                 if ($mg_pr_title && $mgpr_icon_posotion == 'top') :
-                    printf(
-                        '<%1$s %2$s>%3$s</%1$s>',
-                        mg_validate_html_tag($mg_pr_title_tag),
-                        $this->get_render_attribute_string('mg_pr_title'),
-                        mg_kses_tags($mg_pr_title)
-                    );
+                    echo '<' . tag_escape(magical_addons_validate_html_tag($mg_pr_title_tag)) . ' '; $this->print_render_attribute_string('mg_pr_title'); echo '>' . wp_kses($mg_pr_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_pr_title_tag)) . '>';
                 endif;
                 ?>
             </div>
             <?php if ($mg_pr_price && $settings['mgpr_style_select'] == 's1') : ?>
                 <p class="mg-price">
-                    <span <?php echo $this->get_render_attribute_string('mg_pr_price'); ?>>
+                    <span <?php $this->print_render_attribute_string('mg_pr_price'); ?>>
                         <?php
                         // Match currency and price
                         preg_match('/^(\D+)(\d+)$/', $mg_pr_price, $matches);
@@ -1802,19 +1795,19 @@ class MgAddon_Pricing_Table extends \Elementor\Widget_Base
                             $currency = $matches[1];
                             $price = $matches[2];
 
-                            echo '<strong>' . htmlspecialchars($currency, ENT_QUOTES, 'UTF-8') . '</strong>';
-                            echo mg_kses_tags($price);
+                            echo '<strong>' . esc_html($currency) . '</strong>';
+                            echo wp_kses($price, magical_addons_get_allowed_html_tags());
                         } else {
-                            echo mg_kses_tags($mg_pr_price);
+                            echo wp_kses($mg_pr_price, magical_addons_get_allowed_html_tags());
                         }
                         ?>
 
                     </span>
-                    <span <?php echo $this->get_render_attribute_string('mg_pr_price_text'); ?>><?php echo mg_kses_tags($mg_pr_price_text); ?></span>
+                    <span <?php $this->print_render_attribute_string('mg_pr_price_text'); ?>><?php echo wp_kses($mg_pr_price_text, magical_addons_get_allowed_html_tags()); ?></span>
                 </p>
             <?php endif; ?>
             <?php if ($mg_pr_desc) : ?>
-                <p <?php echo $this->get_render_attribute_string('mg_pr_desc'); ?>><?php echo wp_kses_post($mg_pr_desc); ?></p>
+                <p <?php $this->print_render_attribute_string('mg_pr_desc'); ?>><?php echo wp_kses_post($mg_pr_desc); ?></p>
             <?php endif; ?>
             <?php if ($mg_pr_list_item && $mg_pr_list_item_show) : ?>
                 <div class="mg-price-list">
@@ -1824,14 +1817,14 @@ class MgAddon_Pricing_Table extends \Elementor\Widget_Base
                             $key1 = $this->get_repeater_setting_key('mg_pr_list_text', 'mg_pr_list_item', $index);
                             $this->add_inline_editing_attributes($key1);
                         ?>
-                            <li <?php echo $this->get_render_attribute_string($key1); ?>>
+                            <li <?php $this->print_render_attribute_string($key1); ?>>
                                 <?php
                                 if ($settings['mg_pr_list_icon_show'] === 'yes') {
                                     \Elementor\Icons_Manager::render_icon($settings['mg_pr_list_icon'], ['aria-hidden' => 'true']);
                                 }
 
                                 ?>
-                                <?php echo mg_kses_tags($item['mg_pr_list_text']); ?>
+                                <?php echo wp_kses($item['mg_pr_list_text'], magical_addons_get_allowed_html_tags()); ?>
                             </li>
                         <?php endforeach; ?>
                     </ul>
@@ -1839,7 +1832,7 @@ class MgAddon_Pricing_Table extends \Elementor\Widget_Base
             <?php endif; ?>
             <?php if ($mg_pr_price && $settings['mgpr_style_select'] == 's2') : ?>
                 <p class="mg-price mgps2">
-                    <span <?php echo $this->get_render_attribute_string('mg_pr_price'); ?>>
+                    <span <?php $this->print_render_attribute_string('mg_pr_price'); ?>>
                         <?php
                         // Match currency and price
                         preg_match('/^(\D+)(\d+)$/', $mg_pr_price, $matches);
@@ -1848,15 +1841,15 @@ class MgAddon_Pricing_Table extends \Elementor\Widget_Base
                             $currency = $matches[1];
                             $price = $matches[2];
 
-                            echo '<strong>' . htmlspecialchars($currency, ENT_QUOTES, 'UTF-8') . '</strong>';
-                            echo mg_kses_tags($price);
+                            echo '<strong>' . esc_html($currency) . '</strong>';
+                            echo wp_kses($price, magical_addons_get_allowed_html_tags());
                         } else {
-                            echo mg_kses_tags($mg_pr_price);
+                            echo wp_kses($mg_pr_price, magical_addons_get_allowed_html_tags());
                         }
                         ?>
 
                     </span>
-                    <span <?php echo $this->get_render_attribute_string('mg_pr_price_text'); ?>><?php echo mg_kses_tags($mg_pr_price_text); ?></span>
+                    <span <?php $this->print_render_attribute_string('mg_pr_price_text'); ?>><?php echo wp_kses($mg_pr_price_text, magical_addons_get_allowed_html_tags()); ?></span>
                 </p>
 
             <?php endif; ?>
@@ -1883,18 +1876,18 @@ class MgAddon_Pricing_Table extends \Elementor\Widget_Base
                 <?php
                 if ($mg_pr_usebtn_icon == 'yes') :
                 ?>
-                    <a <?php echo $this->get_render_attribute_string('mg_pr_btntitle'); ?>>
+                    <a <?php $this->print_render_attribute_string('mg_pr_btntitle'); ?>>
                         <?php if ($mg_pr_icon_position == 'left') : ?>
                             <span class="left"><?php \Elementor\Icons_Manager::render_icon($settings['mg_pr_btn_selected_icon']); ?></span>
 
                         <?php endif; ?>
-                        <span><?php echo mg_kses_tags($btntitle); ?></span>
+                        <span><?php echo wp_kses($btntitle, magical_addons_get_allowed_html_tags()); ?></span>
                         <?php if ($mg_pr_icon_position == 'right') : ?>
                             <span class="right"><?php \Elementor\Icons_Manager::render_icon($settings['mg_pr_btn_selected_icon']); ?></span>
                         <?php endif; ?>
                     </a>
                 <?php else : ?>
-                    <a <?php echo $this->get_render_attribute_string('mg_pr_btntitle'); ?>><?php echo  mg_kses_tags($btntitle); ?></a>
+                    <a <?php $this->print_render_attribute_string('mg_pr_btntitle'); ?>><?php echo wp_kses($btntitle, magical_addons_get_allowed_html_tags()); ?></a>
                 <?php endif; ?>
 
 

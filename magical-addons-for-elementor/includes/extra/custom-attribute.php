@@ -1,5 +1,9 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 /**
  * Custom Attributes class for Elementor widgets
  * 
@@ -154,6 +158,11 @@ class Magical_Elementor_Custom_Attributes
             
             // Additional security: prevent javascript: and other dangerous protocols
             if (preg_match('/^(javascript|data|vbscript|about):/i', $key)) {
+                continue;
+            }
+
+            // Block inline event handlers (onclick, onload, etc.) and dangerous attributes.
+            if (preg_match('/^on/i', $key) || in_array(strtolower($key), ['style', 'srcdoc'], true)) {
                 continue;
             }
             

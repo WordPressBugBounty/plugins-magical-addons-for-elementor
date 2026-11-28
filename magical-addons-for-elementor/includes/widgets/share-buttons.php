@@ -17,9 +17,9 @@ use Elementor\Icons_Manager;
 
 defined('ABSPATH') || die();
 
-class MG_Addon_Sharebtn extends \Elementor\Widget_Base
+class Magical_Addons_Share_Buttons_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -81,7 +81,7 @@ class MG_Addon_Sharebtn extends \Elementor\Widget_Base
 
     public function get_script_depends()
     {
-        return ['sharer-js'];
+        return ['magical-addons-sharer'];
     }
 
     public function get_style_depends()
@@ -875,7 +875,9 @@ class MG_Addon_Sharebtn extends \Elementor\Widget_Base
                     $this->add_render_attribute($key2, 'data-subject', sanitize_text_field($icon['email_subject'] ?? ''));
                 }
 
-                $aria_label_text = !empty($share_on_text) ? sprintf(__('Share on %s', 'magical-addons-for-elementor'), $share_on_text) : sprintf(__('Share on %s', 'magical-addons-for-elementor'), $default_share_text);
+                $target_share_name = !empty($share_on_text) ? $share_on_text : $default_share_text;
+                /* translators: %s: social network name */
+                $aria_label_text = sprintf(__('Share on %s', 'magical-addons-for-elementor'), $target_share_name);
                 $this->add_render_attribute($key2, 'aria-label', esc_attr($aria_label_text));
 
             ?>

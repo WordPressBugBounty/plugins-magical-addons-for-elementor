@@ -1,12 +1,16 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use Elementor\Group_Control_Image_Size;
 
 
-class MgAddon_Info_Box extends \Elementor\Widget_Base
+class Magical_Addons_Info_Box_Widget extends \Elementor\Widget_Base
 {
 
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -1315,7 +1319,7 @@ class MgAddon_Info_Box extends \Elementor\Widget_Base
         <div class="mgicon-area">
             <?php if ($mginfo_icon_type == 'image') : ?>
                 <figure class="mg-infobox-img">
-                    <?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mginfo_thumbnail', 'mginfo_type_image'); ?>
+                    <?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mginfo_thumbnail', 'mginfo_type_image')); ?>
                 </figure>
             <?php else : ?>
                     <div class="mg-infobox-icon">
@@ -1406,12 +1410,7 @@ class MgAddon_Info_Box extends \Elementor\Widget_Base
                             $this->icon_output();
                         }
                         if ($title) :
-                            printf(
-                                '<%1$s %2$s>%3$s</%1$s>',
-                                mg_validate_html_tag($title_tag),
-                                $this->get_render_attribute_string('mginfo_title'),
-                                mg_kses_tags($title)
-                            );
+                            echo '<' . tag_escape(magical_addons_validate_html_tag($title_tag)) . ' '; $this->print_render_attribute_string('mginfo_title'); echo '>' . wp_kses($title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($title_tag)) . '>';
                         endif;
                         ?>
                         </div>
@@ -1422,15 +1421,15 @@ class MgAddon_Info_Box extends \Elementor\Widget_Base
                             <?php if ($usebtn_icon == 'yes') : ?>
                                 <a <?php echo wp_kses_post($this->get_render_attribute_string('mginfo_btntitle')); ?>>
                                     <?php if ($icon_position == 'left') : ?>
-                                        <?php mg_icons_render($settings, 'mginfo_btn_icon', 'mginfo_btn_selected_icon', ['class' => 'left']); ?>
+                                        <?php magical_addons_icons_render($settings, 'mginfo_btn_icon', 'mginfo_btn_selected_icon', ['class' => 'left']); ?>
                                     <?php endif; ?>
-                                    <span><?php echo mg_kses_tags($btntitle); ?></span>
+                                    <span><?php echo wp_kses($btntitle, magical_addons_get_allowed_html_tags()); ?></span>
                                     <?php if ($icon_position == 'right') : ?>
-                                        <?php mg_icons_render($settings, 'mginfo_btn_icon', 'mginfo_btn_selected_icon', ['class' => 'right']); ?>
+                                        <?php magical_addons_icons_render($settings, 'mginfo_btn_icon', 'mginfo_btn_selected_icon', ['class' => 'right']); ?>
                                     <?php endif; ?>
                                 </a>
                             <?php else : ?>
-                                <a <?php echo wp_kses_post($this->get_render_attribute_string('mginfo_btntitle')); ?>><?php echo  mg_kses_tags($btntitle); ?></a>
+                                <a <?php echo wp_kses_post($this->get_render_attribute_string('mginfo_btntitle')); ?>><?php echo wp_kses($btntitle, magical_addons_get_allowed_html_tags()); ?></a>
                             <?php endif; ?>
                         <?php endif; ?>
 
@@ -1443,7 +1442,7 @@ class MgAddon_Info_Box extends \Elementor\Widget_Base
                 </a>
                 <?php endif; ?>
             <?php if ($settings['info_badge_use']) : ?>
-                <span class="mgc-badge mgcb-<?php echo esc_attr($settings['badge_position']); ?>"><?php echo mg_kses_tags($settings['badge_text']); ?></span>
+                <span class="mgc-badge mgcb-<?php echo esc_attr($settings['badge_position']); ?>"><?php echo wp_kses($settings['badge_text'], magical_addons_get_allowed_html_tags()); ?></span>
             <?php endif; ?>
         </div>
 

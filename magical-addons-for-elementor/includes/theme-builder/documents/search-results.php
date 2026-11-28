@@ -3,9 +3,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-if ( ! class_exists( 'MgTB_Document_Search_Results' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Document_Search_Results' ) ) {
 
-	class MgTB_Document_Search_Results extends MgTB_Document {
+	class Magical_Addons_TB_Document_Search_Results extends Magical_Addons_TB_Document {
 
 		public static function get_type() {
 			return 'search-results';

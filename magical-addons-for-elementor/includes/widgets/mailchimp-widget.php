@@ -13,9 +13,9 @@ if (!defined('ABSPATH')) {
 	exit; // Exit if accessed directly
 }
 
-class mgproMailchimp extends Widget_Base
+class Magical_Addons_Mailchimp_Widget extends Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	public function get_name()
 	{
 		return 'mg-mailchimp';
@@ -83,7 +83,7 @@ class mgproMailchimp extends Widget_Base
 					'<a href="' . add_query_arg(array('page' => 'magical-addons'), esc_url(admin_url('admin.php'))) . '" target="_blank">', 
 					'</a>'
 				),
-				'options'       => mg_mailchimp_lists(),
+				'options'       => magical_addons_mailchimp_lists(),
 			]
 		);
 
@@ -1075,7 +1075,7 @@ class mgproMailchimp extends Widget_Base
 		$dfname = get_bloginfo('name');
 		$firstarr = explode(' ', trim($dfname));
 		$settings   = $this->get_settings_for_display();
-		$api_key    = mg_get_extra_option('mg_mailchimp_api');
+		$api_key    = magical_addons_get_extra_option('mg_mailchimp_api');
 
 		$mc_layout  = $settings['mailchimp_layout'];
 		$labels     = $settings['display_labels'];

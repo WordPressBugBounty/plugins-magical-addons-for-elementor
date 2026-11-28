@@ -17,9 +17,9 @@ use Elementor\Group_Control_Typography;
 use Elementor\Group_Control_Text_Shadow;
 use Elementor\Utils;
 
-class MgAddon_slider_lite extends \Elementor\Widget_Base
+class Magical_Addons_Slider_Lite_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -89,14 +89,14 @@ class MgAddon_slider_lite extends \Elementor\Widget_Base
     {
         return [
             'swiper',
-            'swiper-active',
+            'magical-addons-swiper-active',
         ];
     }
     public function get_style_depends()
     {
         return [
             'swiper',
-            'swiper-style',
+            'magical-addons-swiper-style',
         ];
     }
 
@@ -1669,16 +1669,16 @@ class MgAddon_slider_lite extends \Elementor\Widget_Base
                                 <div class="container">
                                     <div class="mgslide-content mgst-center mgs-overlay">
                                         <?php if ($slide['mgs_extitle']) : ?>
-                                            <h4 class="mgs-extitle" data-swiper-parallax-scale="0.15"><?php echo mg_kses_tags($slide['mgs_extitle']); ?></h4>
+                                            <h4 class="mgs-extitle" data-swiper-parallax-scale="0.15"><?php echo wp_kses($slide['mgs_extitle'], magical_addons_get_allowed_html_tags()); ?></h4>
                                         <?php endif; ?>
                                         <?php if ($slide['mgs_title']) : ?>
-                                            <h2 class="mgs-title" data-swiper-parallax-scale="0.15"><?php echo mg_kses_tags($slide['mgs_title']); ?></h2>
+                                            <h2 class="mgs-title" data-swiper-parallax-scale="0.15"><?php echo wp_kses($slide['mgs_title'], magical_addons_get_allowed_html_tags()); ?></h2>
                                         <?php endif; ?>
                                         <?php if ($slide['mgs_subtitle']) : ?>
-                                            <p class="mgs-subtitle" data-swiper-parallax-opacity="0.5"><?php echo mg_kses_tags($slide['mgs_subtitle']); ?></p>
+                                            <p class="mgs-subtitle" data-swiper-parallax-opacity="0.5"><?php echo wp_kses($slide['mgs_subtitle'], magical_addons_get_allowed_html_tags()); ?></p>
                                         <?php endif; ?>
                                         <?php if ($slide['mgs_btn_use']) : ?>
-                                            <a <?php echo $this->get_render_attribute_string($key1); ?>><?php echo esc_html($slide['mgs_btn_title']); ?></a>
+                                            <a <?php $this->print_render_attribute_string($key1); ?>><?php echo esc_html($slide['mgs_btn_title']); ?></a>
                                         <?php endif; ?>
                                     </div>
                                 </div>

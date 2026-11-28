@@ -9,10 +9,10 @@ use \Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 
 //mgcta_img_height ,,  Image Height Not worrking
 
-class MgAddon_Banner extends \Elementor\Widget_Base
+class Magical_Addons_Banner_Widget extends \Elementor\Widget_Base
 {
-    use mgGlobalButton;
-    use mgProHelpLink;
+    use Magical_Addons_Global_Button;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -2000,30 +2000,23 @@ class MgAddon_Banner extends \Elementor\Widget_Base
                 <div class="mg-banner-sub">
                     <?php
                     if ($mg_cta_title && $mg_banner_title_show) :
-                        printf(
-                            '<%1$s %2$s>%3$s %4$s</%1$s>',
-                            mg_validate_html_tag($mg_cta_title_tag),
-                            $this->get_render_attribute_string('mg_cta_title'),
-                            mg_kses_tags($mg_cta_title),
-                            '<span>' . wp_kses_post($mg_cta_highlight) . '</span>'
-                        );
+                        echo '<' . tag_escape(magical_addons_validate_html_tag($mg_cta_title_tag)) . ' ';
+                        $this->print_render_attribute_string('mg_cta_title');
+                        echo '>' . wp_kses($mg_cta_title, magical_addons_get_allowed_html_tags()) . ' <span>' . wp_kses_post($mg_cta_highlight) . '</span></' . tag_escape(magical_addons_validate_html_tag($mg_cta_title_tag)) . '>';
                     endif;
                     ?>
 
                     <?php
                     if ($mg_cta_subtitle && $mg_banner_subtitle_show) :
-                        printf(
-                            '<%1$s %2$s>%3$s',
-                            mg_validate_html_tag($mg_cta_subtitle_tag,'h4'),
-                            $this->get_render_attribute_string('mg_cta_subtitle'),
-                            mg_kses_tags($mg_cta_subtitle)
-                        );
+                        echo '<' . tag_escape(magical_addons_validate_html_tag($mg_cta_subtitle_tag, 'h4')) . ' ';
+                        $this->print_render_attribute_string('mg_cta_subtitle');
+                        echo '>' . wp_kses($mg_cta_subtitle, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_cta_subtitle_tag, 'h4')) . '>';
                     endif;
                     ?>
                 </div>
 
                 <?php if ($mg_cta_desc && $mg_banner_des_show) : ?>
-                    <p <?php echo $this->get_render_attribute_string('mg_cta_desc'); ?>><?php echo wp_kses_post($mg_cta_desc); ?></p>
+                    <p <?php $this->print_render_attribute_string('mg_cta_desc'); ?>><?php echo wp_kses_post($mg_cta_desc); ?></p>
                 <?php endif; ?>
 
             </div>
@@ -2088,30 +2081,23 @@ class MgAddon_Banner extends \Elementor\Widget_Base
                 <div class="mg-banner-sub">
                     <?php
                     if ($mg_cta_title && $mg_banner_title_show) :
-                        printf(
-                            '<%1$s %2$s>%3$s %4$s</%1$s>',
-                            mg_validate_html_tag($mg_cta_title_tag),
-                            $this->get_render_attribute_string('mg_cta_title'),
-                            mg_kses_tags($mg_cta_title),
-                            '<span>' . wp_kses_post($mg_cta_highlight) . '</span>'
-                        );
+                        echo '<' . tag_escape(magical_addons_validate_html_tag($mg_cta_title_tag)) . ' ';
+                        $this->print_render_attribute_string('mg_cta_title');
+                        echo '>' . wp_kses($mg_cta_title, magical_addons_get_allowed_html_tags()) . ' <span>' . wp_kses_post($mg_cta_highlight) . '</span></' . tag_escape(magical_addons_validate_html_tag($mg_cta_title_tag)) . '>';
                     endif;
                     ?>
 
                     <?php
                     if ($mg_cta_subtitle && $mg_banner_subtitle_show) :
-                        printf(
-                            '<%1$s %2$s>%3$s',
-                            mg_validate_html_tag($mg_cta_subtitle_tag,'h4'),
-                            $this->get_render_attribute_string('mg_cta_subtitle'),
-                            mg_kses_tags($mg_cta_subtitle)
-                        );
+                        echo '<' . tag_escape(magical_addons_validate_html_tag($mg_cta_subtitle_tag, 'h4')) . ' ';
+                        $this->print_render_attribute_string('mg_cta_subtitle');
+                        echo '>' . wp_kses($mg_cta_subtitle, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_cta_subtitle_tag, 'h4')) . '>';
                     endif;
                     ?>
                 </div>
 
                 <?php if ($mg_cta_desc && $mg_banner_des_show) : ?>
-                    <p <?php echo $this->get_render_attribute_string('mg_cta_desc'); ?>><?php echo wp_kses_post($mg_cta_desc); ?></p>
+                    <p <?php $this->print_render_attribute_string('mg_cta_desc'); ?>><?php echo wp_kses_post($mg_cta_desc); ?></p>
                 <?php endif; ?>
                 <?php if (($mg_flip_btn_use && $mg_flip_btn_use) || ($mg_flip_btn2_use && $mg_flip_btn2_use)) : ?>
                     <div class="mg-cta-btn">
@@ -2131,7 +2117,7 @@ class MgAddon_Banner extends \Elementor\Widget_Base
             <div class="mg-cta-img">
                 <figure>
 
-                    <?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'mgcla_img'); ?>
+                    <?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'mgcla_img')); ?>
 
                 </figure>
             </div>
@@ -2211,18 +2197,18 @@ class MgAddon_Banner extends \Elementor\Widget_Base
 
         if (($mg_flip_usebtn_icon == 'yes' && $btn == 1) || ($mg_flip_usebtn2_icon == 'yes' && $btn == 2)) :
         ?>
-            <a <?php echo $this->get_render_attribute_string($btn_attr); ?>>
+            <a <?php $this->print_render_attribute_string($btn_attr); ?>>
                 <?php if ($mg_flipbtn_icon_position == 'left') : ?>
                     <span class="left"><?php \Elementor\Icons_Manager::render_icon($mg_flip_btn_selected_icon); ?></span>
 
                 <?php endif; ?>
-                <span><?php echo mg_kses_tags($mg_flip_btn_title); ?></span>
+                <span><?php echo wp_kses($mg_flip_btn_title, magical_addons_get_allowed_html_tags()); ?></span>
                 <?php if ($mg_flipbtn_icon_position == 'right') : ?>
                     <span class="right"><?php \Elementor\Icons_Manager::render_icon($mg_flip_btn_selected_icon); ?></span>
                 <?php endif; ?>
             </a>
         <?php else : ?>
-            <a <?php echo $this->get_render_attribute_string($btn_attr); ?>><?php echo mg_kses_tags($mg_flip_btn_title); ?></a>
+            <a <?php $this->print_render_attribute_string($btn_attr); ?>><?php echo wp_kses($mg_flip_btn_title, magical_addons_get_allowed_html_tags()); ?></a>
         <?php endif; ?>
 <?php
 

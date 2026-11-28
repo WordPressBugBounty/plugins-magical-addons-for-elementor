@@ -1,7 +1,10 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgAddon_About_Widget extends \Elementor\Widget_Base
+class Magical_Addons_About_Widget extends \Elementor\Widget_Base
 {
 
 	/**
@@ -1430,12 +1433,7 @@ class MgAddon_About_Widget extends \Elementor\Widget_Base
 		<div class="mg-team-member <?php if ($all_basic_style == 'style1') :  ?>style1<?php else : ?>mg-team-style2<?php endif; ?>">
 			<?php
 			if ($mgab_about_title) :
-				printf(
-					'<%1$s %2$s>%3$s</%1$s>',
-					mg_validate_html_tag($mg_member_title_tag),
-					$this->get_render_attribute_string('mgab_about_title'),
-					mg_kses_tags($mgab_about_title)
-				);
+				echo '<' . tag_escape(magical_addons_validate_html_tag($mg_member_title_tag)) . ' '; $this->print_render_attribute_string('mgab_about_title'); echo '>' . wp_kses($mgab_about_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_member_title_tag)) . '>';
 			endif;
 
 
@@ -1444,7 +1442,7 @@ class MgAddon_About_Widget extends \Elementor\Widget_Base
 				<?php if ($profile_img['url'] || $profile_img['id']) : ?>
 					<div class="mg-team-img <?php if ($settings['mg_use_shape'] == 'yes') : ?>shape-one<?php endif; ?>">
 						<figure>
-							<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'profile_img'); ?>
+							<?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'profile_img')); ?>
 						</figure>
 					</div>
 				<?php endif; ?>
@@ -1452,12 +1450,12 @@ class MgAddon_About_Widget extends \Elementor\Widget_Base
 				<div class="mg-team-img <?php if ($settings['mg_use_shape'] == 'yes') : ?>shape-one<?php endif; ?>">
 					<?php if ($mgab_imgbg_image['url'] || $mgab_imgbg_image['id']) : ?>
 						<div class="team-bg-img">
-							<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'bgimg_thumbnail', 'mgab_imgbg_image'); ?>
+							<?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'bgimg_thumbnail', 'mgab_imgbg_image')); ?>
 						</div>
 					<?php endif; ?>
 					<?php if ($profile_img['url'] || $profile_img['id']) : ?>
 						<figure class="mg-round-img">
-							<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'profile_img'); ?>
+							<?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'profile_img')); ?>
 						</figure>
 					<?php endif; ?>
 				</div>
@@ -1465,24 +1463,19 @@ class MgAddon_About_Widget extends \Elementor\Widget_Base
 			<div class="mg-team-content mg-shadow">
 				<?php
 				if ($mg_member_name) :
-					printf(
-						'<%1$s %2$s>%3$s</%1$s>',
-						mg_validate_html_tag($mg_member_name_tag, 'h3'),
-						$this->get_render_attribute_string('mg_member_name'),
-						mg_kses_tags($mg_member_name)
-					);
+					echo '<' . tag_escape(magical_addons_validate_html_tag($mg_member_name_tag, 'h3')) . ' '; $this->print_render_attribute_string('mg_member_name'); echo '>' . wp_kses($mg_member_name, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_member_name_tag, 'h3')) . '>';
 				endif;
 				?>
 				<?php if ($mg_member_designation) : ?>
-					<span <?php echo $this->get_render_attribute_string('mg_member_designation'); ?>><?php echo mg_kses_tags($mg_member_designation); ?></span>
+					<span <?php $this->print_render_attribute_string('mg_member_designation'); ?>><?php echo wp_kses($mg_member_designation, magical_addons_get_allowed_html_tags()); ?></span>
 				<?php endif; ?>
 				<?php if ($mg_member_desc) : ?>
-					<p <?php echo $this->get_render_attribute_string('mg_member_desc'); ?>><?php echo wp_kses_post($mg_member_desc); ?></p>
+					<p <?php $this->print_render_attribute_string('mg_member_desc'); ?>><?php echo wp_kses_post($mg_member_desc); ?></p>
 				<?php endif; ?>
 				<?php if ($mgab_sign_image['url'] || $mgab_sign_image['id']) : ?>
 					<div class="mg-sign-img">
 						<figure>
-							<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'medium', 'mgab_sign_image'); ?>
+							<?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'medium', 'mgab_sign_image')); ?>
 						</figure>
 					</div>
 				<?php endif; ?>
@@ -1502,11 +1495,12 @@ class MgAddon_About_Widget extends \Elementor\Widget_Base
 								}
 								$icon_val = !empty($memeber_icon['mgab_social_selected_icon']['value']) ? $memeber_icon['mgab_social_selected_icon']['value'] : (!empty($memeber_icon['mgab_social_icon']) ? $memeber_icon['mgab_social_icon'] : 'social');
 								$network_clean = ucfirst(str_replace(['fab fa-', 'fas fa-', 'far fa-', 'fa-'], '', $icon_val));
+								/* translators: %s: social network name */
 								$this->add_render_attribute($key1, 'aria-label', sprintf(esc_attr__('%s profile', 'magical-addons-for-elementor'), $network_clean));
 							?>
-								<li><a <?php echo $this->get_render_attribute_string($key1); ?>>
+								<li><a <?php $this->print_render_attribute_string($key1); ?>>
 
-										<?php mg_icons_render($memeber_icon, 'mgab_social_icon', 'mgab_social_selected_icon'); ?>
+										<?php magical_addons_icons_render($memeber_icon, 'mgab_social_icon', 'mgab_social_selected_icon'); ?>
 									</a></li>
 							<?php endforeach; ?>
 						</ul>

@@ -12,14 +12,14 @@ use Elementor\Icons_Manager;
 use Elementor\Modules\NestedElements\Controls\Control_Nested_Repeater;
 
 /**
- * MgAddon_Anything_Carousel Widget
+ * Magical_Addons_Anything_Carousel_Widget Widget
  *
  * Carousel that accepts any Elementor widget inside each slide
  * using Elementor's Nested Elements API.
  *
  * @since 1.4.2
  */
-class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\Widget_Nested_Base {
+class Magical_Addons_Anything_Carousel_Widget extends \Elementor\Modules\NestedElements\Base\Widget_Nested_Base {
 
     /**
      * @var bool|null Tracks whether optimized markup experiment is active.
@@ -136,6 +136,7 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
      * Default title format for the navigator
      */
     protected function get_default_children_title() {
+        /* translators: %d: slide number */
         return esc_html__('Slide #%d', 'magical-addons-for-elementor');
     }
 
@@ -249,8 +250,6 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
             $this->widget_container_selector = $this->optimized_markup ? '' : ' > .elementor-widget-container';
         }
 
-        $is_pro = (bool) get_option('mgporv_active', false);
-
         // ══════════════════════════════════════════
         // SECTION: Layout (Content Tab)
         // ══════════════════════════════════════════
@@ -306,15 +305,13 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
         ]);
 
         // Slides Per View
-        $max_slides = $is_pro ? 10 : 3;
         $this->add_responsive_control('mg_ce_slides_per_view', [
             'label'   => esc_html__('Slides Per View', 'magical-addons-for-elementor'),
             'type'    => Controls_Manager::NUMBER,
             'min'     => 1,
-            'max'     => $max_slides,
+            'max'     => 10,
             'step'    => 1,
             'default' => 3,
-            'description' => !$is_pro ? esc_html__('Pro version supports up to 10 slides per view.', 'magical-addons-for-elementor') : '',
         ]);
 
         // Slides To Scroll
@@ -322,7 +319,7 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
             'label'   => esc_html__('Slides To Scroll', 'magical-addons-for-elementor'),
             'type'    => Controls_Manager::NUMBER,
             'min'     => 1,
-            'max'     => $max_slides,
+            'max'     => 10,
             'step'    => 1,
             'default' => 1,
         ]);
@@ -339,23 +336,14 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
 
         // Effect
         $effect_options = [
-            'slide' => esc_html__('Slide', 'magical-addons-for-elementor'),
+            'slide'     => esc_html__('Slide', 'magical-addons-for-elementor'),
+            'fade'      => esc_html__('Fade', 'magical-addons-for-elementor'),
+            'cube'      => esc_html__('Cube', 'magical-addons-for-elementor'),
+            'coverflow' => esc_html__('Coverflow', 'magical-addons-for-elementor'),
+            'flip'      => esc_html__('Flip', 'magical-addons-for-elementor'),
+            'cards'     => esc_html__('Cards', 'magical-addons-for-elementor'),
+            'creative'  => esc_html__('Creative', 'magical-addons-for-elementor'),
         ];
-        if ($is_pro) {
-            $effect_options['fade']      = esc_html__('Fade', 'magical-addons-for-elementor');
-            $effect_options['cube']      = esc_html__('Cube', 'magical-addons-for-elementor');
-            $effect_options['coverflow'] = esc_html__('Coverflow', 'magical-addons-for-elementor');
-            $effect_options['flip']      = esc_html__('Flip', 'magical-addons-for-elementor');
-            $effect_options['cards']     = esc_html__('Cards', 'magical-addons-for-elementor');
-            $effect_options['creative']  = esc_html__('Creative', 'magical-addons-for-elementor');
-        } else {
-            $effect_options['fade']      = esc_html__('Fade (Pro)', 'magical-addons-for-elementor');
-            $effect_options['cube']      = esc_html__('Cube (Pro)', 'magical-addons-for-elementor');
-            $effect_options['coverflow'] = esc_html__('Coverflow (Pro)', 'magical-addons-for-elementor');
-            $effect_options['flip']      = esc_html__('Flip (Pro)', 'magical-addons-for-elementor');
-            $effect_options['cards']     = esc_html__('Cards (Pro)', 'magical-addons-for-elementor');
-            $effect_options['creative']  = esc_html__('Creative (Pro)', 'magical-addons-for-elementor');
-        }
 
         $this->add_control('mg_ce_effect', [
             'label'   => esc_html__('Transition Effect', 'magical-addons-for-elementor'),
@@ -486,52 +474,43 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
             'separator' => 'before',
         ]);
 
-        if ($is_pro) {
-            $this->add_control('mg_ce_marquee', [
-                'label'        => esc_html__('Enable Marquee', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => '',
-                'description'  => esc_html__('Smooth infinite scrolling without stopping between slides.', 'magical-addons-for-elementor'),
-            ]);
+        $this->add_control('mg_ce_marquee', [
+            'label'        => esc_html__('Enable Marquee', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => '',
+            'description'  => esc_html__('Smooth infinite scrolling without stopping between slides.', 'magical-addons-for-elementor'),
+        ]);
 
-            $this->add_control('mg_ce_marquee_direction', [
-                'label'   => esc_html__('Scroll Direction', 'magical-addons-for-elementor'),
-                'type'    => Controls_Manager::SELECT,
-                'default' => 'rtl',
-                'options' => [
-                    'rtl' => esc_html__('Right to Left ←', 'magical-addons-for-elementor'),
-                    'ltr' => esc_html__('Left to Right →', 'magical-addons-for-elementor'),
-                ],
-                'condition' => ['mg_ce_marquee' => 'yes'],
-            ]);
+        $this->add_control('mg_ce_marquee_direction', [
+            'label'   => esc_html__('Scroll Direction', 'magical-addons-for-elementor'),
+            'type'    => Controls_Manager::SELECT,
+            'default' => 'rtl',
+            'options' => [
+                'rtl' => esc_html__('Right to Left ←', 'magical-addons-for-elementor'),
+                'ltr' => esc_html__('Left to Right →', 'magical-addons-for-elementor'),
+            ],
+            'condition' => ['mg_ce_marquee' => 'yes'],
+        ]);
 
-            $this->add_control('mg_ce_marquee_speed', [
-                'label'       => esc_html__('Scroll Speed (ms)', 'magical-addons-for-elementor'),
-                'type'        => Controls_Manager::NUMBER,
-                'min'         => 1000,
-                'max'         => 30000,
-                'step'        => 500,
-                'default'     => 5000,
-                'description' => esc_html__('Time for one full scroll cycle. Higher = slower.', 'magical-addons-for-elementor'),
-                'condition'   => ['mg_ce_marquee' => 'yes'],
-            ]);
+        $this->add_control('mg_ce_marquee_speed', [
+            'label'       => esc_html__('Scroll Speed (ms)', 'magical-addons-for-elementor'),
+            'type'        => Controls_Manager::NUMBER,
+            'min'         => 1000,
+            'max'         => 30000,
+            'step'        => 500,
+            'default'     => 5000,
+            'description' => esc_html__('Time for one full scroll cycle. Higher = slower.', 'magical-addons-for-elementor'),
+            'condition'   => ['mg_ce_marquee' => 'yes'],
+        ]);
 
-            $this->add_control('mg_ce_marquee_pause_hover', [
-                'label'        => esc_html__('Pause on Hover', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => 'yes',
-                'condition'    => ['mg_ce_marquee' => 'yes'],
-            ]);
-        } else {
-            $this->add_control('mg_ce_marquee_pro_notice', [
-                'type' => Controls_Manager::RAW_HTML,
-                'raw'  => '<p style="font-size:12px;color:#888;">' 
-                    . esc_html__('Smooth continuous scrolling (marquee) + 18 more pro widgets, GSAP animations, conditional display & pro templates available in', 'magical-addons-for-elementor')
-                    . ' <a href="https://magic.wpcolors.net/pricing-plan/#mgpricing" target="_blank" style="color:#9b59b6;font-weight:bold;">Magical Addons Pro — From $21/yr</a></p>',
-            ]);
-        }
+        $this->add_control('mg_ce_marquee_pause_hover', [
+            'label'        => esc_html__('Pause on Hover', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => 'yes',
+            'condition'    => ['mg_ce_marquee' => 'yes'],
+        ]);
 
         $this->end_controls_section();
 
@@ -596,15 +575,10 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
 
         // Pagination Type
         $pagination_options = [
-            'bullets' => esc_html__('Dots', 'magical-addons-for-elementor'),
+            'bullets'     => esc_html__('Dots', 'magical-addons-for-elementor'),
+            'fraction'    => esc_html__('Fraction', 'magical-addons-for-elementor'),
+            'progressbar' => esc_html__('Progress Bar', 'magical-addons-for-elementor'),
         ];
-        if ($is_pro) {
-            $pagination_options['fraction']    = esc_html__('Fraction', 'magical-addons-for-elementor');
-            $pagination_options['progressbar'] = esc_html__('Progress Bar', 'magical-addons-for-elementor');
-        } else {
-            $pagination_options['fraction']    = esc_html__('Fraction (Pro)', 'magical-addons-for-elementor');
-            $pagination_options['progressbar'] = esc_html__('Progress Bar (Pro)', 'magical-addons-for-elementor');
-        }
 
         $this->add_control('mg_ce_pagination_type', [
             'label'   => esc_html__('Pagination Type', 'magical-addons-for-elementor'),
@@ -639,107 +613,74 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
             'condition' => ['mg_ce_show_dots' => 'yes'],
         ]);
 
-        // Dynamic Bullets (Pro)
-        if ($is_pro) {
-            $this->add_control('mg_ce_dynamic_bullets', [
-                'label'        => esc_html__('Dynamic Bullets', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => '',
-                'condition'    => [
-                    'mg_ce_show_dots'       => 'yes',
-                    'mg_ce_pagination_type' => 'bullets',
-                ],
-            ]);
+        // Dynamic Bullets
+        $this->add_control('mg_ce_dynamic_bullets', [
+            'label'        => esc_html__('Dynamic Bullets', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => '',
+            'condition'    => [
+                'mg_ce_show_dots'       => 'yes',
+                'mg_ce_pagination_type' => 'bullets',
+            ],
+        ]);
 
-            // Scrollbar (Pro)
-            $this->add_control('mg_ce_show_scrollbar', [
-                'label'        => esc_html__('Show Scrollbar', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => '',
-            ]);
-        }
+        // Scrollbar
+        $this->add_control('mg_ce_show_scrollbar', [
+            'label'        => esc_html__('Show Scrollbar', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => '',
+        ]);
 
         $this->end_controls_section();
 
         // ══════════════════════════════════════════
-        // SECTION: Advanced Slider Options (Pro)
+        // SECTION: Advanced Slider Options
         // ══════════════════════════════════════════
-        if ($is_pro) {
-            $this->start_controls_section('mg_ce_advanced_section', [
-                'label' => esc_html__('Advanced Options', 'magical-addons-for-elementor'),
-                'tab'   => Controls_Manager::TAB_CONTENT,
-            ]);
+        $this->start_controls_section('mg_ce_advanced_section', [
+            'label' => esc_html__('Advanced Options', 'magical-addons-for-elementor'),
+            'tab'   => Controls_Manager::TAB_CONTENT,
+        ]);
 
-            $this->add_control('mg_ce_centered_slides', [
-                'label'        => esc_html__('Centered Slides', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => '',
-            ]);
+        $this->add_control('mg_ce_centered_slides', [
+            'label'        => esc_html__('Centered Slides', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => '',
+        ]);
 
-            $this->add_control('mg_ce_free_mode', [
-                'label'        => esc_html__('Free Mode', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => '',
-                'description'  => esc_html__('Slides will not snap to positions.', 'magical-addons-for-elementor'),
-            ]);
+        $this->add_control('mg_ce_free_mode', [
+            'label'        => esc_html__('Free Mode', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => '',
+            'description'  => esc_html__('Slides will not snap to positions.', 'magical-addons-for-elementor'),
+        ]);
 
-            $this->add_control('mg_ce_mousewheel', [
-                'label'        => esc_html__('Mousewheel Control', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => '',
-            ]);
+        $this->add_control('mg_ce_mousewheel', [
+            'label'        => esc_html__('Mousewheel Control', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => '',
+        ]);
 
-            $this->add_control('mg_ce_keyboard', [
-                'label'        => esc_html__('Keyboard Navigation', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => '',
-            ]);
+        $this->add_control('mg_ce_keyboard', [
+            'label'        => esc_html__('Keyboard Navigation', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => '',
+        ]);
 
-            $this->add_control('mg_ce_auto_height', [
-                'label'        => esc_html__('Auto Height', 'magical-addons-for-elementor'),
-                'type'         => Controls_Manager::SWITCHER,
-                'return_value' => 'yes',
-                'default'      => '',
-                'description'  => esc_html__('Adjusts height to active slide content.', 'magical-addons-for-elementor'),
-            ]);
+        $this->add_control('mg_ce_auto_height', [
+            'label'        => esc_html__('Auto Height', 'magical-addons-for-elementor'),
+            'type'         => Controls_Manager::SWITCHER,
+            'return_value' => 'yes',
+            'default'      => '',
+            'description'  => esc_html__('Adjusts height to active slide content.', 'magical-addons-for-elementor'),
+        ]);
 
-            $this->end_controls_section();
-        } else {
-            $this->start_controls_section('mg_ce_advanced_section', [
-                'label' => esc_html__('Advanced Options (Pro)', 'magical-addons-for-elementor'),
-                'tab'   => Controls_Manager::TAB_CONTENT,
-            ]);
-
-            $this->add_control('mg_ce_pro_notice', [
-                'type' => Controls_Manager::RAW_HTML,
-                'raw'  => '<div style="text-align:center;padding:15px;">
-                    <p style="font-size:13px;color:#666;">'
-                    . esc_html__('Advanced carousel options + GSAP animations, conditional display, role manager & pro templates available in', 'magical-addons-for-elementor')
-                    . ' <a href="https://magic.wpcolors.net/pricing-plan/#mgpricing" target="_blank" style="color:#9b59b6;font-weight:bold;">Magical Addons Pro</a></p>
-                    <ul style="text-align:left;font-size:12px;color:#888;margin-top:10px;">
-                        <li>&#10022; Centered Slides</li>
-                        <li>&#10022; Free Mode</li>
-                        <li>&#10022; Mousewheel Control</li>
-                        <li>&#10022; Keyboard Navigation</li>
-                        <li>&#10022; Auto Height</li>
-                        <li>&#10022; Scrollbar</li>
-                        <li>&#10022; Dynamic Bullets</li>
-                        <li>&#10022; Advanced Effects (Fade, Cube, Flip, etc.)</li>
-                        <li>&#10022; Continuous Scroll (Marquee)</li>
-                    </ul>
-                    <a href="https://magic.wpcolors.net/pricing-plan/#mgpricing" target="_blank" class="elementor-button elementor-button-success" style="margin-top:10px;">🚀 '
-                    . esc_html__('Get Pro — From $21/year', 'magical-addons-for-elementor') . '</a>
-                </div>',
-            ]);
-
-            $this->end_controls_section();
-        }
+        $this->end_controls_section();
 
         // ══════════════════════════════════════════
         // SECTION: Slide Container Styles (Style Tab)
@@ -1000,54 +941,50 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
             ],
         ]);
 
-        // Progress Bar Color (Pro)
-        if ($is_pro) {
-            $this->add_control('mg_ce_progress_color', [
-                'label'     => esc_html__('Progress Bar Color', 'magical-addons-for-elementor'),
-                'type'      => Controls_Manager::COLOR,
-                'selectors' => [
-                    '{{WRAPPER}} .swiper-pagination-progressbar-fill' => 'background-color: {{VALUE}};',
-                ],
-                'condition' => ['mg_ce_pagination_type' => 'progressbar'],
-            ]);
+        // Progress Bar Color
+        $this->add_control('mg_ce_progress_color', [
+            'label'     => esc_html__('Progress Bar Color', 'magical-addons-for-elementor'),
+            'type'      => Controls_Manager::COLOR,
+            'selectors' => [
+                '{{WRAPPER}} .swiper-pagination-progressbar-fill' => 'background-color: {{VALUE}};',
+            ],
+            'condition' => ['mg_ce_pagination_type' => 'progressbar'],
+        ]);
 
-            $this->add_group_control(Group_Control_Typography::get_type(), [
-                'name'      => 'mg_ce_fraction_typo',
-                'selector'  => '{{WRAPPER}} .swiper-pagination-fraction',
-                'condition' => ['mg_ce_pagination_type' => 'fraction'],
-            ]);
-        }
+        $this->add_group_control(Group_Control_Typography::get_type(), [
+            'name'      => 'mg_ce_fraction_typo',
+            'selector'  => '{{WRAPPER}} .swiper-pagination-fraction',
+            'condition' => ['mg_ce_pagination_type' => 'fraction'],
+        ]);
 
         $this->end_controls_section();
 
         // ══════════════════════════════════════════
-        // SECTION: Scrollbar Styles (Style Tab) — Pro
+        // SECTION: Scrollbar Styles (Style Tab)
         // ══════════════════════════════════════════
-        if ($is_pro) {
-            $this->start_controls_section('mg_ce_scrollbar_style_section', [
-                'label'     => esc_html__('Scrollbar', 'magical-addons-for-elementor'),
-                'tab'       => Controls_Manager::TAB_STYLE,
-                'condition' => ['mg_ce_show_scrollbar' => 'yes'],
-            ]);
+        $this->start_controls_section('mg_ce_scrollbar_style_section', [
+            'label'     => esc_html__('Scrollbar', 'magical-addons-for-elementor'),
+            'tab'       => Controls_Manager::TAB_STYLE,
+            'condition' => ['mg_ce_show_scrollbar' => 'yes'],
+        ]);
 
-            $this->add_control('mg_ce_scrollbar_color', [
-                'label'     => esc_html__('Scrollbar Color', 'magical-addons-for-elementor'),
-                'type'      => Controls_Manager::COLOR,
-                'selectors' => [
-                    '{{WRAPPER}} .swiper-scrollbar-drag' => 'background-color: {{VALUE}};',
-                ],
-            ]);
+        $this->add_control('mg_ce_scrollbar_color', [
+            'label'     => esc_html__('Scrollbar Color', 'magical-addons-for-elementor'),
+            'type'      => Controls_Manager::COLOR,
+            'selectors' => [
+                '{{WRAPPER}} .swiper-scrollbar-drag' => 'background-color: {{VALUE}};',
+            ],
+        ]);
 
-            $this->add_control('mg_ce_scrollbar_track_color', [
-                'label'     => esc_html__('Track Color', 'magical-addons-for-elementor'),
-                'type'      => Controls_Manager::COLOR,
-                'selectors' => [
-                    '{{WRAPPER}} .swiper-scrollbar' => 'background-color: {{VALUE}};',
-                ],
-            ]);
+        $this->add_control('mg_ce_scrollbar_track_color', [
+            'label'     => esc_html__('Track Color', 'magical-addons-for-elementor'),
+            'type'      => Controls_Manager::COLOR,
+            'selectors' => [
+                '{{WRAPPER}} .swiper-scrollbar' => 'background-color: {{VALUE}};',
+            ],
+        ]);
 
-            $this->end_controls_section();
-        }
+        $this->end_controls_section();
     }
 
     /**
@@ -1063,8 +1000,6 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
             return;
         }
 
-        $is_pro = (bool) get_option('mgporv_active', false);
-
         // Build Swiper data attributes
         $swiper_data = [
             'slidesPerView'  => !empty($settings['mg_ce_slides_per_view']) ? (int) $settings['mg_ce_slides_per_view'] : 1,
@@ -1076,12 +1011,8 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
             'direction'      => !empty($settings['mg_ce_direction']) ? $settings['mg_ce_direction'] : 'horizontal',
         ];
 
-        // Effect — only 'slide' for free
-        $effect = !empty($settings['mg_ce_effect']) ? $settings['mg_ce_effect'] : 'slide';
-        if (!$is_pro && $effect !== 'slide') {
-            $effect = 'slide';
-        }
-        $swiper_data['effect'] = $effect;
+        // Effect
+        $swiper_data['effect'] = !empty($settings['mg_ce_effect']) ? $settings['mg_ce_effect'] : 'slide';
 
         // Autoplay
         if (!empty($settings['mg_ce_autoplay']) && $settings['mg_ce_autoplay'] === 'yes') {
@@ -1105,42 +1036,37 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
         // Pagination
         if (!empty($settings['mg_ce_show_dots']) && $settings['mg_ce_show_dots'] === 'yes') {
             $pagination_type = !empty($settings['mg_ce_pagination_type']) ? $settings['mg_ce_pagination_type'] : 'bullets';
-            if (!$is_pro && in_array($pagination_type, ['fraction', 'progressbar'])) {
-                $pagination_type = 'bullets';
-            }
             $swiper_data['pagination'] = [
                 'el'        => '.mg-ce-pagination',
                 'type'      => $pagination_type,
                 'clickable' => !empty($settings['mg_ce_clickable_dots']) && $settings['mg_ce_clickable_dots'] === 'yes',
             ];
-            if ($is_pro && !empty($settings['mg_ce_dynamic_bullets']) && $settings['mg_ce_dynamic_bullets'] === 'yes' && $pagination_type === 'bullets') {
+            if (!empty($settings['mg_ce_dynamic_bullets']) && $settings['mg_ce_dynamic_bullets'] === 'yes' && $pagination_type === 'bullets') {
                 $swiper_data['pagination']['dynamicBullets'] = true;
             }
         }
 
-        // Pro-only: Advanced options
-        if ($is_pro) {
-            if (!empty($settings['mg_ce_centered_slides']) && $settings['mg_ce_centered_slides'] === 'yes') {
-                $swiper_data['centeredSlides'] = true;
-            }
-            if (!empty($settings['mg_ce_free_mode']) && $settings['mg_ce_free_mode'] === 'yes') {
-                $swiper_data['freeMode'] = true;
-            }
-            if (!empty($settings['mg_ce_mousewheel']) && $settings['mg_ce_mousewheel'] === 'yes') {
-                $swiper_data['mousewheel'] = true;
-            }
-            if (!empty($settings['mg_ce_keyboard']) && $settings['mg_ce_keyboard'] === 'yes') {
-                $swiper_data['keyboard'] = ['enabled' => true];
-            }
-            if (!empty($settings['mg_ce_auto_height']) && $settings['mg_ce_auto_height'] === 'yes') {
-                $swiper_data['autoHeight'] = true;
-            }
-            if (!empty($settings['mg_ce_show_scrollbar']) && $settings['mg_ce_show_scrollbar'] === 'yes') {
-                $swiper_data['scrollbar'] = [
-                    'el'        => '.mg-ce-scrollbar',
-                    'draggable' => true,
-                ];
-            }
+        // Advanced options
+        if (!empty($settings['mg_ce_centered_slides']) && $settings['mg_ce_centered_slides'] === 'yes') {
+            $swiper_data['centeredSlides'] = true;
+        }
+        if (!empty($settings['mg_ce_free_mode']) && $settings['mg_ce_free_mode'] === 'yes') {
+            $swiper_data['freeMode'] = true;
+        }
+        if (!empty($settings['mg_ce_mousewheel']) && $settings['mg_ce_mousewheel'] === 'yes') {
+            $swiper_data['mousewheel'] = true;
+        }
+        if (!empty($settings['mg_ce_keyboard']) && $settings['mg_ce_keyboard'] === 'yes') {
+            $swiper_data['keyboard'] = ['enabled' => true];
+        }
+        if (!empty($settings['mg_ce_auto_height']) && $settings['mg_ce_auto_height'] === 'yes') {
+            $swiper_data['autoHeight'] = true;
+        }
+        if (!empty($settings['mg_ce_show_scrollbar']) && $settings['mg_ce_show_scrollbar'] === 'yes') {
+            $swiper_data['scrollbar'] = [
+                'el'        => '.mg-ce-scrollbar',
+                'draggable' => true,
+            ];
         }
 
         // Responsive breakpoints
@@ -1166,8 +1092,8 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
             ];
         }
 
-        // Marquee mode (Pro) — override autoplay/loop/freeMode
-        if ($is_pro && !empty($settings['mg_ce_marquee']) && $settings['mg_ce_marquee'] === 'yes') {
+        // Marquee mode — override autoplay/loop/freeMode
+        if (!empty($settings['mg_ce_marquee']) && $settings['mg_ce_marquee'] === 'yes') {
             $swiper_data['loop']           = true;
             $swiper_data['freeMode']       = true;
             $swiper_data['allowTouchMove'] = false;
@@ -1245,7 +1171,7 @@ class MgAddon_Anything_Carousel extends \Elementor\Modules\NestedElements\Base\W
                 <div class="swiper-pagination mg-ce-pagination"></div>
             <?php endif; ?>
 
-            <?php if ($is_pro && !empty($settings['mg_ce_show_scrollbar']) && $settings['mg_ce_show_scrollbar'] === 'yes') : ?>
+            <?php if (!empty($settings['mg_ce_show_scrollbar']) && $settings['mg_ce_show_scrollbar'] === 'yes') : ?>
                 <div class="swiper-scrollbar mg-ce-scrollbar"></div>
             <?php endif; ?>
 

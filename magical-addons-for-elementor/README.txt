@@ -1,16 +1,17 @@
-=== Magical Addons For Elementor ( Theme Builder, Header Footer Builder, Free Elementor Widgets, Elementor Templates Library )===
+=== Magical Addons For Elementor ===
 Contributors: nalam
 Tags: theme builder, elementor, header footer builder, elementor widget, template library
 Donate link: https://wpthemespace.com/donation/
-Requires at least: 6.6
-ested up to: 7.1
+Requires at least: 6.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: trunk
+Requires Plugins: elementor
+Stable tag: 1.5.7
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 
-Free Elementor Theme Builder, Header Footer Builder, 60+ widgets, 100+ sections, GSAP animations, custom CSS, conditional display & role manager.
+Free Elementor Theme Builder, Header Footer Builder, 60+ widgets, 100+ sections, custom attributes, conditional display & role manager.
 
 == Description ==
 Magical Addons for Elementor is the ultimate WordPress toolkit featuring a **100% Free Theme Builder** and 60+ advanced Elementor widgets. Build custom headers, footers, single posts, archives, search results, and 404 templates completely free — no Elementor Pro needed!
@@ -34,17 +35,14 @@ Take complete control of your website design with the built-in Magical Theme Bui
 - ** Complete Theme Builder (Header, Footer, Single, Archive, 404) - 100% FREE! **
 - ** 100% Free Dynamic Tags (No Elementor Pro Needed!) **
 - ** Anything Carousel **
-- ** GSAP Scroll Animations **
-- ** Custom Css Free **
 - ** Custom Attributes Free **
-- ** Custom Code Entire Site Free **
 - ** Advanced WordPress user role manager **
 - ** Conditional display Free **
 
 
 [**Check Elementor Magical Addons Demo Pages**](https://magic.wpcolors.net/)
 
-Comes with 60+ Widgets, 100+ premade sections and blocks, 1600+ premium line icons, custom CSS sections, Custom Attributes, Conditional content display, Custom code writing with syntax highlighted feature, 20+ template kits that help you build your websites in less time with no coding. our blocks and template library growing every week. 
+Comes with 60+ Widgets, 100+ premade sections and blocks, 1600+ premium line icons, Custom Attributes, Conditional content display, 20+ template kits that help you build your websites in less time with no coding. Our blocks and template library is growing every week. 
 
 
 ### See Short video
@@ -55,25 +53,6 @@ Comes with 60+ Widgets, 100+ premade sections and blocks, 1600+ premium line ico
 
 ### Conditional Display Feature
 The Magical Conditional Display feature allows you to show or hide any Elementor widget, section, or column based on specific conditions. This powerful feature gives you complete control over when and to whom your content is displayed.
-
-### 🎉 NEW: Magical GSAP Scroll Animations
-Transform your website with professional scroll-triggered animations powered by GSAP (GreenSock Animation Platform) - the same animation library used by Apple, Google, and Nike!
-
-**Key Features:**
-* **30+ Preset Animations** - Fade, slide, zoom, flip, bounce, rotate, elastic, and special effects
-* **Text Animations** - Typewriter, split characters, wave effect, text reveal, bounce letters
-* **Image Animations** - Parallax, ken burns, blur in, 3D tilt, reveal effects
-* **Background Animations** - Parallax scroll, gradient shift, color morph, reveal effects
-* **ScrollTrigger Support** - Customize when animations start based on scroll position
-* **Animation Controls** - Duration, delay, and 30+ professional easing options
-* **Play Modes** - Play once, reverse on leave, or repeat animations
-* **No Coding Required** - Just select any element, go to Advanced Tab → Magical GSAP Animation
-
-**Pro Features:**
-* Custom animation properties (X, Y, scale, rotation, skew, opacity)
-* Scrub animations linked to scroll position
-* Debug markers for fine-tuning
-* Advanced stagger animations
 
 ### 🏷️ 100% Free Dynamic Tags (No Elementor Pro Needed!)
 Take your website dynamic capabilities to the next level without purchasing Elementor Pro! Magical Addons introduces a native Dynamic Tags module for Elementor Free. Easily populate widget titles, texts, URLs, images, and author info dynamically from WordPress posts, pages, custom fields, and site settings:
@@ -126,7 +105,7 @@ Display about your details on your webpage by the magical about me widget.
 Progress Bar Widget helps you to display user skills, task progress, download percentage, and other progressions in an awesome way.
 
 13. [**Social Share**](https://magic.wpcolors.net/mg-social-share/)
-Visitors can share your content on their social media accounts with one button click. it\'s a wonderful feature for improving your site Impressions
+Visitors can share your content on their social media accounts with one button click. it's a wonderful feature for improving your site Impressions
 
 14. [**Info List**](https://magic.wpcolors.net/mg-info-list/)
 You can easily list your information by the Magical Elementor info list widget.
@@ -207,48 +186,28 @@ Contact Form 7 Elementor Widget will help you to display contact forms on your w
 42. [**WpForms**](https://magic.wpcolors.net/mg-contact-form/)
 Display easily WPForms plugin forms ease way using the Elementor magical WPForms widget.
 
-- **All Pro Widgets List:**
+- **All Pro Widgets (Available in Magical Addons Pro):**
+* **Portfolio / Filter Gallery** - https://magic.wpcolors.net/filter-gallery/
+* **Lottie Animations** - https://magic.wpcolors.net/lottie/
+* **Info Box Carousel** - https://magic.wpcolors.net/info-carousel/
+* **Bar Chart** - https://magic.wpcolors.net/bar-chart-pro/
+* **Testimonial Carousel** - https://magic.wpcolors.net/testmonial-pro/
+* **Promo Box** - https://magic.wpcolors.net/promo-box-pro/
+* **Price Menu** - https://magic.wpcolors.net/price-menu-pro/
+* **Photo Bunch** - https://magic.wpcolors.net/photo-bunch/
+* **PDF View** - https://magic.wpcolors.net/pdf-view/
+* **One Page Nav** - https://magic.wpcolors.net/
+* **Off Canvas** - https://magic.wpcolors.net/off-canvas/
+* **Modal / Popup** - https://magic.wpcolors.net/modal-popup/
+* **Image Hotspots** - https://magic.wpcolors.net/hotspot-pro/
+* **Counter** - https://magic.wpcolors.net/counter-pro/
+* **Content Switcher** - https://magic.wpcolors.net/content-switcher/
+* **Price Comparison** - https://magic.wpcolors.net/
+* **Animated Heading** - https://magic.wpcolors.net/animated-heading/
+* **Ajax Search** - https://magic.wpcolors.net/
+* **Advanced Ticker** - https://magic.wpcolors.net/advance-ticker/
 
-[**Portfolio/Filter Gallery**](https://magic.wpcolors.net/filter-gallery/)
-
-[**Lottie Animations**](https://magic.wpcolors.net/lottie/)
-
-[**Info Box Carousel**](https://magic.wpcolors.net/info-carousel/)
-
-[**Bar Chart**](https://magic.wpcolors.net/bar-chart-pro/)
-
-[**Testimonial Carousel**](https://magic.wpcolors.net/testmonial-pro/)
-
-[**Promo Box**](https://magic.wpcolors.net/promo-box-pro/)
-
-[**Price Menu**](https://magic.wpcolors.net/price-menu-pro/)
-
-[**Photo Bunch**](https://magic.wpcolors.net/photo-bunch/)
-
-[**PDF View**](https://magic.wpcolors.net/pdf-view/)
-
-[**One Page Nav**]
-
-[**Off Canvas**](https://magic.wpcolors.net/off-canvas/)
-
-[**Modal/Popup**](https://magic.wpcolors.net/modal-popup/)
-
-[**Image Hotspots**](https://magic.wpcolors.net/hotspot-pro/)
-
-[**Mg Counter**](https://magic.wpcolors.net/counter-pro/)
-
-[**Content Switcher**](https://magic.wpcolors.net/content-switcher/)
-
-[**Price comparison**]
-
-[**Animated Heading**](https://magic.wpcolors.net/animated-heading/)
-
-[**Ajax Search**]
-
-[**Advanced Ticker**](https://magic.wpcolors.net/advance-ticker/)
-
-
-<strong>Note:</strong> This plugin is an addon of Elementor Page Builder. So the plugin only work with Elementor Page Builder plugin.
+**Note:** This plugin is an addon of Elementor Page Builder. So the plugin only work with Elementor Page Builder plugin.
 (https://wordpress.org/plugins/elementor/)
 
 #### Translations
@@ -257,27 +216,24 @@ Display easily WPForms plugin forms ease way using the Elementor magical WPForms
 
 == Installation ==
 
-<h2>This section describes how to install the plugin and get it working.</h2>
+This section describes how to install the plugin and get it working.
 
-e.g.
+First things first, thank you for choosing our Magical Addons plugin!
 
-<h4>First things first, thank you for choosing our Magical Addons plugin!</h4>
-<h4>You can install the plugin one of two ways:</h4>
-<h5 class="short-info">Install using FTP</h5>
-<ul>
- 	<li>Unzip the <strong>magical-addons-for-elementor.zip</strong> file locally to your machine</li>
- 	<li>Connect to your FTP area using your preferred FTP package</li>
- 	<li>Upload the <strong>magical-addons-for-elementor.zip</strong> folder that you extracted from the zip file to the plugin folder of your WordPress installation (<strong>wp-content -&gt; plugin</strong>)</li>
- 	<li>Go to <strong>plugin </strong> and activate Magical Addons For Elementor.</li>
-</ul>
-<h5 class="short-info">Install by WordPress (recommended)</h5>
-<ul>
- 	<li>Login to your WordPress admin area.</li>
- 	<li>Navigate to <strong>plugin</strong> and click the <strong>Add New</strong> button at the top.</li>
- 	<li>Click the <strong>Upload plugin</strong> button at the top.</li>
- 	<li>Click the <strong>Choose File</strong> button and locate the <strong>Home animation-animation-slider.zip</strong> file on your machine and click the <strong>Install Now</strong> button.</li>
- 	<li>On the basis the plugin installs correctly, click the <strong>Activate</strong> link.</li>
-</ul>
+You can install the plugin one of two ways:
+
+= Install by WordPress (recommended) =
+1. Login to your WordPress admin area.
+2. Navigate to **Plugins** and click the **Add New Plugin** button at the top.
+3. Click the **Upload Plugin** button at the top.
+4. Click the **Choose File** button and locate the **magical-addons-for-elementor.zip** file on your machine and click the **Install Now** button.
+5. Once the plugin installs successfully, click the **Activate Plugin** link.
+
+= Install using FTP =
+1. Unzip the **magical-addons-for-elementor.zip** file locally to your machine.
+2. Connect to your FTP area using your preferred FTP client.
+3. Upload the **magical-addons-for-elementor** folder that you extracted from the zip file to the plugin folder of your WordPress installation (**wp-content/plugins**).
+4. Go to **Plugins** and activate Magical Addons For Elementor.
 
 == Frequently Asked Questions  ==
 
@@ -301,7 +257,95 @@ e.g.
 5. Magical Addons Posts list.
 
 
+== Source Code & Build Instructions ==
+The uncompressed, unminified, human-readable source code for the React-based admin panel is bundled directly inside this plugin package under:
+`assets/admin-react/src/`
+
+To inspect, modify, or rebuild the production assets:
+1. Open a terminal and navigate to the React source folder:
+   cd assets/admin-react
+2. Install build dependencies:
+   npm install
+3. Build the production files:
+   npm run build
+4. For active development with hot module reloading:
+   npm start
+
+Build tool used: @wordpress/scripts (Webpack 5, Babel)
+
+Unminified human-readable source code for custom widget scripts is provided directly alongside minified counterparts:
+* MailChimp widget frontend handler: `assets/widget-assets/mailchimp/mailchimp.js`
+* Pie Chart widget ListToPie handler: `assets/widget-assets/pie-chart/jquery.listtopie.js`
+
+=== Third-Party Libraries & Source Code ===
+This plugin bundles the following open-source, GPL-compatible third-party libraries:
+
+* Bootstrap CSS & JS - https://github.com/twbs/bootstrap (MIT License)
+* Swiper CSS - https://github.com/nolimits4web/swiper (MIT License)
+* Line Awesome Icons & CSS - https://github.com/icons8/line-awesome (MIT License)
+* VenoBox - https://github.com/nicolafranchini/VenoBox (MIT License)
+* FlipClock - https://github.com/objectivehtml/FlipClock (MIT License)
+* ImageHover.css - https://github.com/ciar4n/imagehover.css (MIT License)
+* Sharer.js - https://github.com/ellisonleao/sharer.js (MIT License)
+* Snap.svg - https://github.com/adobe-webplatform/Snap.svg (Apache 2.0 License)
+* jQuery ListToPie - https://github.com/dkdevru/jquery.listtopie.js (MIT License)
+* Timeline - https://github.com/squarechip/timeline (MIT License)
+* TwentyTwenty & jquery.event.move - https://github.com/zurb/twentytwenty (MIT License)
+* Mobile Detect - https://github.com/serbanghita/Mobile-Detect (MIT License)
+
+== External services ==
+This plugin connects to external services to provide specific optional functionality:
+
+1. **Magical Cloud Template Library**
+   * Service URL: https://magic.wpcolors.net/
+   * Purpose: Allows site administrators to browse, preview, and import pre-built Elementor templates, section blocks, and starter layouts directly into the Elementor library.
+   * Data transmitted & when: Only when an authenticated editor/administrator actively opens the Magical Template Library inside the Elementor editor or clicks "Insert" on a template. The plugin sends an HTTPS GET request to the template service at https://magic.wpcolors.net/ (endpoint /wp-json/mg/v1/) with the requested template ID (on import) along with standard HTTP request metadata (the site's server IP address and WordPress User-Agent header). No personal visitor or user data is sent or stored.
+   * Terms of Service: https://wpthemespace.com/terms-and-conditions/
+   * Privacy Policy: https://wpthemespace.com/privacy-policy/
+
+2. **Mailchimp API**
+   * Service Website: https://mailchimp.com/
+   * API Documentation: https://mailchimp.com/developer/marketing/api/
+   * Purpose: Powers the optional Mailchimp Newsletter subscription form widget. When an administrator configures a Mailchimp API key and loads the Mailchimp widget settings, the plugin connects to Mailchimp marketing API endpoints to fetch available audience lists. When a visitor submits the newsletter form, the plugin sends an HTTPS PUT request directly to the site owner's chosen Mailchimp audience list endpoint.
+   * Data transmitted & when: Only transmitted when a user actively submits the subscription form. Transmits the subscriber's email address, optional first/last name, and subscription status over secure HTTPS directly using the site administrator's configured API key. No data is transmitted if the widget is not used.
+   * Terms of Use: https://mailchimp.com/legal/terms/
+   * Privacy Policy: https://mailchimp.com/legal/privacy/
+
+3. **Social Sharing Buttons**
+   * Purpose: The Share Buttons widget provides links enabling website visitors to share post and page URLs on social networks (Facebook, X/Twitter, LinkedIn, Pinterest, WhatsApp).
+   * Data transmitted: The current page URL and page title passed in standard public web intent links. No user data is collected or tracked by this plugin.
+
 == Changelog ==
+
+= 1.5.7 =
+* Security: Enforced late escaping across all widget templates and helper outputs using standard WordPress escaping functions.
+* Security: Added esc_url() protocol validation on all widget link attributes including Dual Heading and Site Logo.
+* Security: Prevented automatic role capability modifications on plugin activation; capabilities now update only on explicit admin save in Role Manager.
+* Security: Moved direct file access ABSPATH guard before file includes in Nav Menu widget.
+* Compliance: Standardized all global classes, functions, traits, hooks, and options under the unique magical_addons_ prefix.
+
+= 1.5.6 =
+* Compliance: Removed arbitrary custom code and custom CSS insertion modules per WordPress.org guidelines.
+* Security: Hardened REST API routes with specific create and publish capabilities for templates and edit_post permissions for conditions.
+* Security: Added cryptographic nonce verification (mgtb_preview_nonce) and capability checks for Theme Builder draft/private template previews.
+* Security: Hardened Custom Attributes by blocking inline on* JavaScript event handlers and dangerous attributes.
+* Compliance: Prefixed all plugin declarations, global classes, AJAX actions, localized script objects, and asset handles with unique identifiers.
+* Compliance: Removed re-registration of bundled imagesLoaded library in favor of WordPress core's native script.
+* Compliance: Updated and clarified external services documentation for Cloud Template Library and Mailchimp API.
+
+= 1.5.5 =
+* Compliance: Complete WordPress.org guideline review updates.
+* Compliance: 100% Free Theme Builder — unlocked unlimited templates and condition management for all users.
+* Compliance: Role Manager — unlocked capability management without restrictions or locked controls.
+* Compliance: Conditional Display — cleanly separated free conditions (login status, device type) and filter hooks for extensions.
+* Compliance: Removed proprietary non-GPL GSAP libraries from free repository.
+* Compliance: Removed auto-activation from plugin installer REST endpoint; user must explicitly initiate plugin activation.
+* Compliance: Hardened REST API permissions with delete_post checks and removed core file inclusions.
+* Compliance: Documented React admin unminified source code and external services in readme.txt.
+* Fixed: Replaced remote thumbnail fallback in Video Card widget with local asset.
+* Fixed: Standardized WordPress review link to open feedback forum directly.
+* Security: Enforced ABSPATH direct access checks across all PHP files.
+* Tested: Fully compatible with WordPress 6.7 and latest Elementor 3.x.
 
 = 1.5.4 =
 	* Fixed: Plugin initialization and Elementor/PHP requirement check timing on plugins_loaded.
@@ -313,8 +357,8 @@ e.g.
 	* Improved: Enabled Theme Builder starter layouts and added capability checks with draft/private preview support for mgtb_preview_id.
 	* Improved: Updated React Admin documentation/support links, Project Details widget option compatibility, widget metadata labels, and widget-scoped CSS asset loading.
 	* Fixed: Featured (sticky) and manual ID post filters in Posts Grid and Posts List widgets, Template Insert widget query, and YouTube Shorts/embed URL parsing.
-	* Updated: Alternating admin notice system showcasing Black Friday deals (Up to 83% OFF) and one-click AI Marketing Expert installation from WordPress.org when not installed, with independent 25-day dismissal.
-	* Tested: 100% compatible with WordPress 7.2 and latest Elementor 3.x.
+	* Updated: Admin notice system improvements with dismissible controls.
+	* Tested: 100% compatible with WordPress 7.1 and latest Elementor 3.x.
 
 = 1.5.3 =
 	* Security: Restricted Custom Code module and post type exclusively to administrators with 'manage_options' and 'unfiltered_html' capabilities.

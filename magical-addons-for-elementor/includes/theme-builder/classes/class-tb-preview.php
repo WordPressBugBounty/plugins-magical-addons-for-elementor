@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Preview' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Preview' ) ) {
 
-	class MgTB_Preview {
+	class Magical_Addons_TB_Preview {
 
 		const DEMO_OPTION = 'mgtb_demo_content';
 
@@ -76,7 +76,7 @@ if ( ! class_exists( 'MgTB_Preview' ) ) {
 			}
 
 			$type = get_post_meta( $document->get_main_id(), '_elementor_template_type', true );
-			if ( ! isset( MgTB::get_types_config()[ $type ] ) || ! $this->type_needs_query( $type ) ) {
+			if ( ! isset( Magical_Addons_TB::get_types_config()[ $type ] ) || ! $this->type_needs_query( $type ) ) {
 				return;
 			}
 
@@ -248,7 +248,7 @@ if ( ! class_exists( 'MgTB_Preview' ) ) {
 			 *
 			 * @param array $demo { posts: int[], page: int }
 			 */
-			do_action( 'mgtb/demo_content_created', $demo );
+			do_action( 'magical_addons_tb/demo_content_created', $demo );
 
 			return $demo;
 		}
@@ -296,7 +296,7 @@ if ( ! class_exists( 'MgTB_Preview' ) ) {
 			}
 
 			$type = get_post_meta( $document->get_main_id(), '_elementor_template_type', true );
-			if ( ! isset( MgTB::get_types_config()[ $type ] ) || ! $this->type_needs_query( $type ) ) {
+			if ( ! isset( Magical_Addons_TB::get_types_config()[ $type ] ) || ! $this->type_needs_query( $type ) ) {
 				return call_user_func( $callback );
 			}
 
@@ -350,7 +350,14 @@ if ( ! class_exists( 'MgTB_Preview' ) ) {
 					break;
 			}
 
-			return add_query_arg( 'mgtb_preview_id', $document->get_main_id(), $base );
+			$doc_id = (int) $document->get_main_id();
+			return add_query_arg(
+				array(
+					'mgtb_preview_id'    => $doc_id,
+					'mgtb_preview_nonce' => wp_create_nonce( 'mgtb_preview_' . $doc_id ),
+				),
+				$base
+			);
 		}
 	}
 }

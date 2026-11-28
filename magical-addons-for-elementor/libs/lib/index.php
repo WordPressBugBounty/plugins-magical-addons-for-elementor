@@ -1,9 +1,9 @@
 <?php
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
-if (!class_exists('Magcial_Addon_Cloud_Library')) {
+if (!class_exists('Magical_Addons_Cloud_Library')) {
 
-	class Magcial_Addon_Cloud_Library
+	class Magical_Addons_Cloud_Library
 	{
 
 		private static $_instance = null;
@@ -31,8 +31,8 @@ if (!class_exists('Magcial_Addon_Cloud_Library')) {
 			);
 
 			add_action('elementor/editor/before_enqueue_scripts', array($this, 'editor_script'));
-			add_action('wp_ajax_process_ajax', array($this, 'ajax_data'));
-			add_action('wp_ajax_xl_tab_reload_template', array($this, 'reload_library'));
+			add_action('wp_ajax_magical_addons_library_fetch', array($this, 'ajax_data'));
+			add_action('wp_ajax_magical_addons_library_reload', array($this, 'reload_library'));
 		}
 
 		public function __clone()
@@ -57,23 +57,23 @@ if (!class_exists('Magcial_Addon_Cloud_Library')) {
 		{
 
 			wp_enqueue_script('mg-elibrary',  plugins_url('/assets/js/elementor-manage-library.js', __FILE__), ['jquery'], MAGICAL_ADDON_VERSION, true);
-			wp_localize_script('mg-elibrary', 'mg_lib_params', [
+			wp_localize_script('mg-elibrary', 'magicalAddonsLibParams', [
 				'site' => site_url(),
-				'nonce' => wp_create_nonce('mg_nonce'),
+				'nonce' => wp_create_nonce('magical_addons_lib_nonce'),
 			]);
 			wp_enqueue_script('masonry');
-			wp_enqueue_style('mgaddon_lib',  plugins_url('/assets/css/style.css', __FILE__));
+			wp_enqueue_style('magical-addons-lib', plugins_url('/assets/css/style.css', __FILE__), array(), MAGICAL_ADDON_VERSION);
 		}
 
 		function reload_library()
 		{
 			// Verify nonce and capability for security
 			$nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-			if (!wp_verify_nonce($nonce, 'mg_nonce') || !current_user_can('edit_posts')) {
-				wp_die('Security check failed');
+			if (!wp_verify_nonce($nonce, 'magical_addons_lib_nonce') || !current_user_can('edit_posts')) {
+				wp_die( esc_html__( 'Security check failed', 'magical-addons-for-elementor' ) );
 			}
-			Magcial_Addon_Activation_Class::init();
-			die();
+			delete_option('mgaddon_ready_items');
+			wp_send_json_success();
 		}
 
 		function choose_option_table($table_name)
@@ -97,8 +97,8 @@ if (!class_exists('Magcial_Addon_Cloud_Library')) {
 		{
 			// Verify nonce and capability for security
 			$nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
-			if (!wp_verify_nonce($nonce, 'mg_nonce') || !current_user_can('edit_posts')) {
-				wp_die('Security check failed');
+			if (!wp_verify_nonce($nonce, 'magical_addons_lib_nonce') || !current_user_can('edit_posts')) {
+				wp_die( esc_html__( 'Security check failed', 'magical-addons-for-elementor' ) );
 			}
 
 			$post_type = isset($_POST['data']['type']) ? sanitize_text_field(wp_unslash($_POST['data']['type'])) : '';
@@ -154,9 +154,9 @@ if (!class_exists('Magcial_Addon_Cloud_Library')) {
 						$parent_site = substr($product['thumb'], 0, strpos($product['thumb'], 'wp-content'));
 						if ($product['pro'] && !class_exists('magicalAddonsProMain')) {
 
-							$btn = '<a target="_blank" href="' . self::$plugin_data['pro-link'] . '" class="buy-tmpl"><i class="eicon-external-link-square"></i> Buy pro</a>';
+							$btn = '<a target="_blank" href="' . esc_url(self::$plugin_data['pro-link']) . '" class="buy-tmpl"><i class="eicon-external-link-square"></i> ' . esc_html__('Buy pro', 'magical-addons-for-elementor') . '</a>';
 						} else {
-							$btn = '<a href="#" data-parentsite="' . $parent_site . '" data-id="' . $product['id'] . '" class="insert-tmpl"><i class="eicon-file-download"></i> Insert</a>';
+							$btn = '<a href="#" data-parentsite="' . esc_attr($parent_site) . '" data-id="' . esc_attr($product['id']) . '" class="insert-tmpl"><i class="eicon-file-download"></i> ' . esc_html__('Insert', 'magical-addons-for-elementor') . '</a>';
 						}
 
 
@@ -194,5 +194,5 @@ if (!class_exists('Magcial_Addon_Cloud_Library')) {
 		}
 	}
 
-	Magcial_Addon_Cloud_Library::init();
+	Magical_Addons_Cloud_Library::init();
 }

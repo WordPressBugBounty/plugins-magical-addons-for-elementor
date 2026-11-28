@@ -1,9 +1,12 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgCountdown extends \Elementor\Widget_Base
+class Magical_Addons_Countdown_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 
 	/**
 	 * Get widget name.

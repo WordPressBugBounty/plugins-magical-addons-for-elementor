@@ -17,9 +17,9 @@ if (!defined('ABSPATH')) {
 /**
  * Image Comparison Widget
  */
-class MgAddon_imgComparison extends \Elementor\Widget_Base
+class Magical_Addons_Img_Comparison_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -96,9 +96,8 @@ class MgAddon_imgComparison extends \Elementor\Widget_Base
 	public function get_script_depends()
 	{
 		return [
-			'event-move',
-			'twentytwenty',
-			'twenty-active',
+			'magical-addons-event-move',
+			'magical-addons-twentytwenty',
 			'imagesloaded',
 		];
 	}
@@ -115,7 +114,7 @@ class MgAddon_imgComparison extends \Elementor\Widget_Base
 	public function get_style_depends()
 	{
 		return [
-			'twentytwenty-style',
+			'magical-addons-twentytwenty-style',
 		];
 	}
 
@@ -875,7 +874,7 @@ class MgAddon_imgComparison extends \Elementor\Widget_Base
 				$this->add_render_attribute('before-image', 'title', Control_Media::get_image_title($settings['before_image']));
 				$this->add_render_attribute('before-image', 'class', 'mg-before-img');
 
-				printf('<img %s />', $this->get_render_attribute_string('before-image'));
+				echo '<img '; $this->print_render_attribute_string('before-image'); echo ' />';
 
 			endif;
 
@@ -891,7 +890,7 @@ class MgAddon_imgComparison extends \Elementor\Widget_Base
 				$this->add_render_attribute('after-image', 'title', Control_Media::get_image_title($settings['after_image']));
 				$this->add_render_attribute('after-image', 'class', 'mg-after-img');
 
-				printf('<img %s />', $this->get_render_attribute_string('after-image'));
+				echo '<img '; $this->print_render_attribute_string('after-image'); echo ' />';
 
 			endif;
 			?>

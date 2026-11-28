@@ -19,9 +19,9 @@ if (!defined('ABSPATH')) {
 /**
  * Info List Widget
  */
-class MgAddon_infoList extends \Elementor\Widget_Base
+class Magical_Addons_Info_List_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -1484,7 +1484,7 @@ class MgAddon_infoList extends \Elementor\Widget_Base
 										if ($item['text']) {
 											$title_tag = $settings['title_html_tag'];
 										?>
-											<<?php echo mg_validate_html_tag($title_tag, 'h4'); ?> <?php echo wp_kses_post($this->get_render_attribute_string($text_key)); ?>>
+											<<?php echo tag_escape(magical_addons_validate_html_tag($title_tag, 'h4')); ?> <?php echo wp_kses_post($this->get_render_attribute_string($text_key)); ?>>
 												<?php if (!empty($item['link']['url']) && 'title' === $item['link_type']) { ?>
 													<a <?php echo wp_kses_post($this->get_render_attribute_string($link_key)); ?>>
 													<?php } ?>
@@ -1492,7 +1492,7 @@ class MgAddon_infoList extends \Elementor\Widget_Base
 													<?php if (!empty($item['link']['url']) && 'title' === $item['link_type']) { ?>
 													</a>
 												<?php } ?>
-											</<?php echo mg_validate_html_tag($title_tag, 'h4'); ?>>
+											</<?php echo tag_escape(magical_addons_validate_html_tag($title_tag, 'h4')); ?>>
 										<?php } ?>
 										<?php
 										if ($item['description']) {

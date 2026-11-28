@@ -18,9 +18,9 @@ use \Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 
 defined('ABSPATH') || die();
 
-class mgSkillBars extends Widget_Base
+class Magical_Addons_Skill_Bars_Widget extends Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -92,7 +92,6 @@ class mgSkillBars extends Widget_Base
 	public function get_script_depends()
 	{
 		return [
-			'jquery.waypoints',
 			'mg-skillbars',
 		];
 	}
@@ -543,7 +542,7 @@ class mgSkillBars extends Widget_Base
 ?>
 			<div class="mg-skill mg-skill--<?php echo esc_attr($settings['view']); ?> elementor-repeater-item-<?php echo esc_attr($skill['_id']); ?>">
 				<div class="mg-skill-level" data-level="<?php echo esc_attr($skill['level']['size']); ?>">
-					<div class="mg-skill-info"><span <?php echo $this->get_render_attribute_string($name_key); ?>><?php echo esc_html($skill['name']); ?></span><span class="mg-skill-level-text"></span></div>
+					<div class="mg-skill-info"><span <?php $this->print_render_attribute_string($name_key); ?>><?php echo esc_html($skill['name']); ?></span><span class="mg-skill-level-text"></span></div>
 				</div>
 			</div>
 		<?php

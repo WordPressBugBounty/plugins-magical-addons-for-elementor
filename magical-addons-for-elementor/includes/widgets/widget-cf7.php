@@ -1,13 +1,17 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use Elementor\Controls_Manager;
 use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Typography;
 
-class MG_Addon_CF7 extends \Elementor\Widget_Base
+class Magical_Addons_CF7_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -104,12 +108,12 @@ class MG_Addon_CF7 extends \Elementor\Widget_Base
 		$this->start_controls_section(
 			'_section_cf7',
 			[
-				'label' => mg_is_cf7_activated() ? __('Contact Form 7', 'magical-addons-for-elementor') : __('Missing Notice', 'magical-addons-for-elementor'),
+				'label' => magical_addons_is_cf7_activated() ? __('Contact Form 7', 'magical-addons-for-elementor') : __('Missing Notice', 'magical-addons-for-elementor'),
 				'tab' => Controls_Manager::TAB_CONTENT,
 			]
 		);
 
-		if (!mg_is_cf7_activated()) {
+		if (!magical_addons_is_cf7_activated()) {
 
 			$this->add_control(
 				'_cf7_missing_notice',
@@ -120,7 +124,7 @@ class MG_Addon_CF7 extends \Elementor\Widget_Base
 						__('Hello %2$s, looks like %1$s is missing in your site. Please click on the link below and install/activate %1$s. Make sure to refresh this page after installation or activation.', 'magical-addons-for-elementor'),
 						'<a href="' . esc_url(admin_url('plugin-install.php?s=Contact+Form+7&tab=search&type=term'))
 							. '" target="_blank" rel="noopener">Contact Form 7</a>',
-						mg_get_current_user_display_name()
+						magical_addons_get_current_user_display_name()
 					),
 					'content_classes' => 'elementor-panel-alert elementor-panel-alert-danger',
 				]
@@ -141,7 +145,7 @@ class MG_Addon_CF7 extends \Elementor\Widget_Base
 					'label' => __('Select Your Form', 'magical-addons-for-elementor'),
 					'type' => Controls_Manager::SELECT,
 					'label_block' => true,
-					'options' => ['' => __('Select a form ', 'magical-addons-for-elementor')] + (is_array($forms = \mg_get_cf7_forms()) ? $forms : []),
+					'options' => ['' => __('Select a form ', 'magical-addons-for-elementor')] + (is_array($forms = \magical_addons_get_cf7_forms()) ? $forms : []),
 				]
 			);
 
@@ -654,24 +658,24 @@ class MG_Addon_CF7 extends \Elementor\Widget_Base
 	 */
 	/* protected function render()
 	{
-		if (!mg_is_cf7_activated()) {
-			mg_show_plugin_missing_alert(__('Contact Forms 7', 'magical-addons-for-elementor'));
+		if (!magical_addons_is_cf7_activated()) {
+			magical_addons_show_plugin_missing_alert(__('Contact Forms 7', 'magical-addons-for-elementor'));
 			return;
 		}
 
 		$settings = $this->get_settings_for_display();
 
 		if (!empty($settings['form_id'])) {
-			echo mg_do_shortcode('contact-form-7', [
+			echo magical_addons_do_shortcode('contact-form-7', [
 				'id' => $settings['form_id'],
-				'html_class' => 'mg-cf7-form ' . mg_sanitize_html_class_param($settings['html_class']),
+				'html_class' => 'mg-cf7-form ' . magical_addons_sanitize_html_class_param($settings['html_class']),
 			]);
 		}
 	} */
 	protected function render()
 	{
-		if (!mg_is_cf7_activated()) {
-			mg_show_plugin_missing_alert(esc_html__('Contact Forms 7', 'magical-addons-for-elementor'));
+		if (!magical_addons_is_cf7_activated()) {
+			magical_addons_show_plugin_missing_alert(esc_html__('Contact Forms 7', 'magical-addons-for-elementor'));
 			return;
 		}
 
@@ -679,9 +683,9 @@ class MG_Addon_CF7 extends \Elementor\Widget_Base
 
 		if (!empty($settings['form_id'])) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contact Form 7 handles its own output sanitization
-			echo mg_do_shortcode('contact-form-7', [
+			echo magical_addons_do_shortcode('contact-form-7', [
 				'id' => esc_attr($settings['form_id']),
-				'html_class' => 'mg-cf7-form ' . esc_attr(mg_sanitize_html_class_param($settings['html_class'])),
+				'html_class' => 'mg-cf7-form ' . esc_attr(magical_addons_sanitize_html_class_param($settings['html_class'])),
 			]);
 		}else {
 			echo esc_html__('Please select a form.', 'magical-addons-for-elementor');

@@ -8,9 +8,9 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly.
 }
 
-class mg_ElementorTemplate extends Widget_Base
+class Magical_Addons_Elementor_Template_Widget extends Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *

@@ -9,9 +9,9 @@ if (!defined('ABSPATH')) {
 	exit; // Exit if accessed directly.
 }
 
-class MG_Addon_SearchBar extends Widget_Base
+class Magical_Addons_Search_Bar_Widget extends Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -786,7 +786,7 @@ class MG_Addon_SearchBar extends Widget_Base
 
 		if ('yes' === $settings['search_btn']) : ?>
 
-			<button <?php echo $this->get_render_attribute_string('button'); ?>>
+			<button <?php $this->print_render_attribute_string('button'); ?>>
 				<?php if ('icon' === $settings['search_btn_type'] && !empty($settings['search_btn_icon']['value'])) : ?>
 					<?php \Elementor\Icons_Manager::render_icon($settings['search_btn_icon'], ['aria-hidden' => 'true']); ?>
 				<?php elseif ('text' === $settings['search_btn_type'] && '' !== $settings['search_btn_text']) : ?>
@@ -821,7 +821,7 @@ class MG_Addon_SearchBar extends Widget_Base
 		<form role="search" method="get" class="mg-search-form" action="<?php echo esc_url(home_url()); ?>">
 
 			<div class="mg-search-form-input-wrap elementor-clearfix">
-				<input <?php echo $this->get_render_attribute_string('input'); ?>>
+				<input <?php $this->print_render_attribute_string('input'); ?>>
 				<?php
 				if ($settings['search_btn_style'] === 'inner') {
 					$this->render_search_submit_btn();

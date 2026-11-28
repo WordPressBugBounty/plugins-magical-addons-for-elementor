@@ -8,10 +8,13 @@
  * @wordpress-plugin
  * Plugin Name:       Magical Addons For Elementor
  * Plugin URI:        https://wpthemespace.com/product/magical-addons-pro/
- * Description:       Premium addons for Elementor page builder
- * Version:           1.5.4
+ * Description:       Header Footer Builder, Free Elementor Addons, Widgets & Templates Library for Elementor Page Builder.
+ * Version:           1.5.7
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ * Requires Plugins:  elementor
  * Author:            Noor alam
- * Author URI:        https://wpthemespace.com/
+ * Author URI:        https://profiles.wordpress.org/nalam-1/
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain:       magical-addons-for-elementor
@@ -38,7 +41,7 @@ final class Magical_Addons_Elementor
 	 *
 	 * @var string The plugin version.
 	 */
-	const VERSION = '1.5.4';
+	const VERSION = '1.5.7';
 
 	/**
 	 * Minimum Elementor Version
@@ -114,17 +117,6 @@ final class Magical_Addons_Elementor
 	}
 
 	/**
-	 * Load plugin textdomain
-	 * 
-	 * @since 1.3.7
-	 * @access public
-	 */
-	public function load_plugin_textdomain()
-	{
-		load_plugin_textdomain('magical-addons-for-elementor', false, dirname(plugin_basename(__FILE__)) . '/languages');
-	}
-
-	/**
 	 * Setup WordPress hooks
 	 * 
 	 * @since 1.3.9
@@ -132,9 +124,6 @@ final class Magical_Addons_Elementor
 	 */
 	private function setup_hooks()
 	{
-		// Load text domain at init hook to prevent "too early" errors in WP 6.7+
-		add_action('init', [$this, 'load_plugin_textdomain']);
-
 		// Add admin links
 		add_filter('plugin_action_links_' . plugin_basename(__FILE__), [$this, 'admin_adminpro_link']);
 
@@ -154,7 +143,7 @@ final class Magical_Addons_Elementor
 		require_once(MAGICAL_ADDON_PATH . '/includes/basic/mg-admin-notice.php');
 		
 		// Initialize admin notice
-		new mgAdminNotice();
+		new Magical_Addons_Admin_Notice();
 	}
 
 	/**
@@ -201,8 +190,8 @@ final class Magical_Addons_Elementor
 	public function go_welcome_page($plugin)
 	{
 		if (plugin_basename(__FILE__) == $plugin) {
-			wp_redirect(admin_url('admin.php?page=magical-addons'));
-			die();
+			wp_safe_redirect(admin_url('admin.php?page=magical-addons'));
+			exit;
 		}
 	}
 
@@ -235,10 +224,6 @@ final class Magical_Addons_Elementor
 			return;
 		}
 
-		// Clean up stale pro status if pro plugin is not active
-		if ( get_option( 'mgporv_active', false ) && ! class_exists( 'magicalAddonsProMain' ) ) {
-			delete_option( 'mgporv_active' );
-		}
 
 		// Load all Elementor-dependent files
 		$this->load_elementor_files();
@@ -261,8 +246,8 @@ final class Magical_Addons_Elementor
 	 */
 	private function initialize_classes()
 	{
-		$enque_file = new mgAddonsEnqueueFile();
-		$widget_init = new magicalWidgetInit();
+		$enque_file = new Magical_Addons_Enqueue_File();
+		$widget_init = new Magical_Addons_Widget_Init();
 		
 		// Initialize REST API and Settings Defaults for React admin
 		new Magical_Addons_REST_API();
@@ -294,14 +279,14 @@ final class Magical_Addons_Elementor
 	 */
 	private function set_plugin_options()
 	{
-		$is_plugin_activated = get_option('mg_plugin_activated');
+		$is_plugin_activated = get_option('magical_addons_plugin_activated');
 		if ('yes' !== $is_plugin_activated) {
-			update_option('mg_plugin_activated', 'yes');
+			update_option('magical_addons_plugin_activated', 'yes');
 		}
 
-		$mg_install_date = get_option('mg_install_date');
-		if (empty($mg_install_date)) {
-			update_option('mg_install_date', current_time('mysql'));
+		$magical_addons_install_date = get_option('magical_addons_install_date');
+		if (empty($magical_addons_install_date)) {
+			update_option('magical_addons_install_date', current_time('mysql'));
 		}
 	}
 
@@ -317,10 +302,6 @@ final class Magical_Addons_Elementor
 	{
 		$elements_manager->add_category('magical', [
 			'title' => esc_html__('Magical Elements', 'magical-addons-for-elementor'),
-			'icon' => 'fa fa-magic',
-		]);
-		$elements_manager->add_category('magical-pro', [
-			'title' => esc_html__('Magical Pro Addons', 'magical-addons-for-elementor'),
 			'icon' => 'fa fa-magic',
 		]);
 		$elements_manager->add_category('mg-theme-elements', [
@@ -410,15 +391,13 @@ final class Magical_Addons_Elementor
 		require_once(MAGICAL_ADDON_PATH . '/includes/basic/assets-managment.php');
 		require_once(MAGICAL_ADDON_PATH . '/includes/functions.php');
 
-		// Libraries and settings
-		require_once(MAGICAL_ADDON_PATH . '/libs/class.settings-api.php');
+		// Libraries and templates
 		require_once(MAGICAL_ADDON_PATH . '/libs/lib/index.php');
 
 		// Admin functionality
 		require_once(MAGICAL_ADDON_PATH . '/includes/admin/admin-page.php');
 		require_once(MAGICAL_ADDON_PATH . '/includes/admin/class-rest-api.php');
 		require_once(MAGICAL_ADDON_PATH . '/includes/admin/class-settings-defaults.php');
-		include_once MAGICAL_ADDON_PATH . '/includes/admin/helper/activation.php';
 
 		// Icons and buttons
 		require_once(MAGICAL_ADDON_PATH . '/includes/btn-icons-class.php');
@@ -432,24 +411,8 @@ final class Magical_Addons_Elementor
 
 		// Extra features
 		require_once MAGICAL_ADDON_PATH . 'includes/extra/conditional-display/conditional-display.php';
-		require_once MAGICAL_ADDON_PATH . 'includes/extra/custom-code/custom-code.php';
 		require_once MAGICAL_ADDON_PATH . 'includes/extra/custom-attribute.php';
 		require_once MAGICAL_ADDON_PATH . 'includes/extra/role-manager/role-manager.php';
-
-		//gsap animations
-		require_once MAGICAL_ADDON_PATH . 'includes/extra/gsap-animations/gsap-animations.php';
-		// Pro widgets (if not already loaded)
-		if (!class_exists('magicalAddonsProMain')) {
-			require_once(MAGICAL_ADDON_PATH . '/includes/pro-widgets.php');
-		}
-
-		// Admin info and sales notice
-		include_once MAGICAL_ADDON_PATH . '/includes/admin/helper/admin-info.php';
-
-	
-
-		// Commented out tools - uncomment if needed
-		/* require_once(MAGICAL_ADDON_PATH . '/libs/tools/generate-icons-json.php'); */
 	}
 	/**
 	 * Add admin pro upgrade link

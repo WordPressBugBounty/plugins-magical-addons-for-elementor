@@ -3,9 +3,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class MgAddon_Timeline_Widget extends \Elementor\Widget_Base
+class Magical_Addons_Timeline_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -918,29 +918,24 @@ class MgAddon_Timeline_Widget extends \Elementor\Widget_Base
 								<div class="timeline__item">
 									<div class="timeline__content">
 										<?php if ($value['mgtl_date'] && $mgtl_date_show == 'yes' && $mgtl_date_position == 'top') : ?>
-											<div class="mgt-time"><span <?php echo $this->get_render_attribute_string($key3); ?>><?php echo mg_kses_tags($value['mgtl_date']); ?></span></div>
+											<div class="mgt-time"><span <?php $this->print_render_attribute_string($key3); ?>><?php echo wp_kses($value['mgtl_date'], magical_addons_get_allowed_html_tags()); ?></span></div>
 										<?php endif; ?>
 
 										<?php
 										if ($value['mgtl_title'] && $mgtl_title_show == 'yes') :
-											printf(
-												'<%1$s %2$s>%3$s</%1$s>',
-												mg_validate_html_tag($mgtl_title_tag),
-												$this->get_render_attribute_string($key1),
-												mg_kses_tags($value['mgtl_title'])
-											);
+											echo '<' . tag_escape(magical_addons_validate_html_tag($mgtl_title_tag)) . ' '; $this->print_render_attribute_string($key1); echo '>' . wp_kses($value['mgtl_title'], magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mgtl_title_tag)) . '>';
 										endif;
 										?>
 										<?php if ($value['mgtl_date'] && $mgtl_date_show == 'yes' && $mgtl_date_position == 'middle') : ?>
-											<div class="mgt-time"><span <?php echo $this->get_render_attribute_string($key3); ?>><?php echo mg_kses_tags($value['mgtl_date']); ?></span></div>
+											<div class="mgt-time"><span <?php $this->print_render_attribute_string($key3); ?>><?php echo wp_kses($value['mgtl_date'], magical_addons_get_allowed_html_tags()); ?></span></div>
 										<?php endif; ?>
 										<?php if ($value['mgtl_desc'] && $mgtl_desc_show == 'yes') : ?>
 											<div class="mgt-content">
-												<p <?php echo $this->get_render_attribute_string($key2); ?>><?php echo wp_kses_post($value['mgtl_desc']); ?></p>
+												<p <?php $this->print_render_attribute_string($key2); ?>><?php echo wp_kses_post($value['mgtl_desc']); ?></p>
 											</div>
 										<?php endif; ?>
 										<?php if ($value['mgtl_date'] && $mgtl_date_show == 'yes' && $mgtl_date_position == 'bottom') : ?>
-											<div class="mgt-time"><span <?php echo $this->get_render_attribute_string($key3); ?>><?php echo mg_kses_tags($value['mgtl_date']); ?></span></div>
+											<div class="mgt-time"><span <?php $this->print_render_attribute_string($key3); ?>><?php echo wp_kses($value['mgtl_date'], magical_addons_get_allowed_html_tags()); ?></span></div>
 										<?php endif; ?>
 									</div>
 								</div>

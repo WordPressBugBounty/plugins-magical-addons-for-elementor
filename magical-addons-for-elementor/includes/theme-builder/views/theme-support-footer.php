@@ -15,14 +15,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Fires before the footer location is printed.
  */
-do_action( 'mgtb/before_footer' );
+do_action( 'magical_addons_tb/before_footer' );
 
-mg_tb()->locations->do_location( 'footer' );
+magical_addons_tb()->locations->do_location( 'footer' );
 
 /**
  * Fires after the footer location was printed.
  */
-do_action( 'mgtb/after_footer' );
+do_action( 'magical_addons_tb/after_footer' );
 
 wp_footer();
 ?>

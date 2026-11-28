@@ -1,9 +1,12 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgAccordion extends \Elementor\Widget_Base
+class Magical_Addons_Accordion_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -989,7 +992,7 @@ class MgAccordion extends \Elementor\Widget_Base
                                         </div>
                                     </div>
                                 <?php endif; ?>
-                                <h2 <?php echo $this->get_render_attribute_string($key1); ?>><?php echo wp_kses_post($item['mgac_title']); ?></h2>
+                                <h2 <?php $this->print_render_attribute_string($key1); ?>><?php echo wp_kses_post($item['mgac_title']); ?></h2>
                                 <?php if ($settings['mgac_icon_position'] == 'right' && $settings['mgac_icon_show'] == 'yes') : ?>
                                     <div class="mgc-icons mgc-right-icon">
                                         <div class="mgc-icon">
@@ -1006,7 +1009,7 @@ class MgAccordion extends \Elementor\Widget_Base
                         <div id="mgc-item<?php echo esc_attr($index); ?><?php echo esc_attr($mgac_rand); ?>" class="mgaccont <?php echo (isset($item['mgac_is_open']) && $item['mgac_is_open'] == 'yes') ? 'show' : ''; ?>" role="region" aria-labelledby="heading<?php echo esc_attr($index); ?><?php echo esc_attr($mgac_rand); ?>">
 
                             <div class="card-body mgac-content mgac-<?php echo esc_attr($settings['mgac_effect']); ?>">
-                                <p <?php echo $this->get_render_attribute_string($key2); ?>>
+                                <p <?php $this->print_render_attribute_string($key2); ?>>
                                     <?php echo wp_kses($item['mgac_content'], array('br' => array(), 'span' => array())); ?>
                                 </p>
                             </div>

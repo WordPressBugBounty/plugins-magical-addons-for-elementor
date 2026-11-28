@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
 /**
  * Simple Mobile Detection for Magical Addons
  */
-class Mobile_Detect
+class Magical_Addons_Mobile_Detect
 {
     /**
      * User agent

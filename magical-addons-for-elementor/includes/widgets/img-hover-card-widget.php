@@ -1,9 +1,12 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgimgHover_Card_Widget extends \Elementor\Widget_Base
+class Magical_Addons_Img_Hover_Card_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -941,17 +944,12 @@ class MgimgHover_Card_Widget extends \Elementor\Widget_Base
 ?>
         <div class="mg-hvr-card">
             <figure class="<?php echo esc_attr($mg_hvr_card_effects); ?> mg-hcard-main">
-                <?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mghvr_thumbnail', 'mg_hvrcard_img'); ?>
+                <?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mghvr_thumbnail', 'mg_hvrcard_img')); ?>
                 <figcaption>
                     <div class="mg-hvrcap-text">
                         <?php
                         if ($mg_hvrcard_title) :
-                            printf(
-                                '<%1$s %2$s>%3$s</%1$s>',
-                                mg_validate_html_tag($mg_hvrcard_title_tag),
-                                $this->get_render_attribute_string('mg_hvrcard_title'),
-                                mg_kses_tags($mg_hvrcard_title)
-                            );
+                            echo '<' . tag_escape(magical_addons_validate_html_tag($mg_hvrcard_title_tag)) . ' '; $this->print_render_attribute_string('mg_hvrcard_title'); echo '>' . wp_kses($mg_hvrcard_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_hvrcard_title_tag)) . '>';
                         endif;
                         ?>
                         <?php if ($mg_hvrcard_desc) : ?>
@@ -964,13 +962,13 @@ class MgimgHover_Card_Widget extends \Elementor\Widget_Base
                                         <span class="left"><?php \Elementor\Icons_Manager::render_icon($settings['mg_hvrcard_btn_selected_icon']); ?></span>
 
                                     <?php endif; ?>
-                                    <span><?php echo mg_kses_tags($mg_hvrcard_btn_title); ?></span>
+                                    <span><?php echo wp_kses($mg_hvrcard_btn_title, magical_addons_get_allowed_html_tags()); ?></span>
                                     <?php if ($mg_hvrcardbtn_icon_position == 'right') : ?>
                                         <span class="right"><?php \Elementor\Icons_Manager::render_icon($settings['mg_hvrcard_btn_selected_icon']); ?></span>
                                     <?php endif; ?>
                                 </a>
                             <?php else : ?>
-                                <a <?php echo wp_kses_post($this->get_render_attribute_string('mg_hvrcard_btn_title')); ?>><?php echo  mg_kses_tags($mg_hvrcard_btn_title); ?></a>
+                                <a <?php echo wp_kses_post($this->get_render_attribute_string('mg_hvrcard_btn_title')); ?>><?php echo wp_kses($mg_hvrcard_btn_title, magical_addons_get_allowed_html_tags()); ?></a>
                             <?php endif; ?>
                         <?php endif; ?>
                     </div>

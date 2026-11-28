@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (did_action('elementor/loaded')) {
-	class Magcial_Addon_Import_Library extends Source_Base
+	class Magical_Addons_Import_Library extends Source_Base
 	{
 		public function __construct()
 		{
@@ -37,7 +37,7 @@ if (did_action('elementor/loaded')) {
 
 		public function xl_tab_import_data()
 		{
-			if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'mg_nonce') || !current_user_can('edit_posts')) {
+			if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'magical_addons_lib_nonce') || !current_user_can('edit_posts')) {
 				wp_send_json_error(array('error' => __('Invalid nonce or insufficient permissions. You are not allowed to perform this action.', 'magical-addons-for-elementor')), 403);
 				wp_die();
 			}
@@ -48,8 +48,8 @@ if (did_action('elementor/loaded')) {
 				wp_die();
 			}
 
-			$remote = trailingslashit(\Magcial_Addon_Cloud_Library::$plugin_data['remote_site']);
-			$end_point = \Magcial_Addon_Cloud_Library::$plugin_data['mgaddon_import_data'];
+			$remote = trailingslashit(\Magical_Addons_Cloud_Library::$plugin_data['remote_site']);
+			$end_point = \Magical_Addons_Cloud_Library::$plugin_data['mgaddon_import_data'];
 
 			$url = esc_url_raw($remote . 'wp-json/mg/v1/' . $end_point . '/?id=' . rawurlencode($id));
 			$response = wp_safe_remote_get($url, ['timeout' => 120]);
@@ -80,5 +80,5 @@ if (did_action('elementor/loaded')) {
 		}
 	}
 
-	new Magcial_Addon_Import_Library();
+	new Magical_Addons_Import_Library();
 }

@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Locations' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Locations' ) ) {
 
-	class MgTB_Locations {
+	class Magical_Addons_TB_Locations {
 
 		/**
 		 * Matched template IDs per location for this request.
@@ -74,7 +74,7 @@ if ( ! class_exists( 'MgTB_Locations' ) ) {
 		 */
 		public function get_matched_id( $location ) {
 			if ( ! array_key_exists( $location, $this->matched ) ) {
-				$this->matched[ $location ] = mg_tb()->conditions->get_template_id_for_location( $location );
+				$this->matched[ $location ] = magical_addons_tb()->conditions->get_template_id_for_location( $location );
 			}
 
 			return $this->matched[ $location ];
@@ -98,9 +98,15 @@ if ( ! class_exists( 'MgTB_Locations' ) ) {
 				return true;
 			}
 
-			if ( isset( $_GET['mgtb_preview_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$preview_id = absint( wp_unslash( $_GET['mgtb_preview_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				if ( $preview_id === $doc_id && in_array( $status, [ 'draft', 'private' ], true ) && current_user_can( 'edit_post', $doc_id ) ) {
+			if ( isset( $_GET['mgtb_preview_id'], $_GET['mgtb_preview_nonce'] ) ) {
+				$preview_id    = absint( wp_unslash( $_GET['mgtb_preview_id'] ) );
+				$preview_nonce = sanitize_text_field( wp_unslash( $_GET['mgtb_preview_nonce'] ) );
+				if (
+					$preview_id === $doc_id
+					&& wp_verify_nonce( $preview_nonce, 'mgtb_preview_' . $preview_id )
+					&& in_array( $status, [ 'draft', 'private' ], true )
+					&& current_user_can( 'edit_post', $doc_id )
+				) {
 					return true;
 				}
 			}
@@ -132,7 +138,7 @@ if ( ! class_exists( 'MgTB_Locations' ) ) {
 			 * @param string $location    Location name.
 			 * @param int    $template_id Template post ID.
 			 */
-			do_action( 'mgtb/before_do_location', $location, $template_id );
+			do_action( 'magical_addons_tb/before_do_location', $location, $template_id );
 
 			printf(
 				'<div class="mgtb-location mgtb-location-%s">',
@@ -149,7 +155,7 @@ if ( ! class_exists( 'MgTB_Locations' ) ) {
 			 * @param string $location    Location name.
 			 * @param int    $template_id Template post ID.
 			 */
-			do_action( 'mgtb/after_do_location', $location, $template_id );
+			do_action( 'magical_addons_tb/after_do_location', $location, $template_id );
 
 			return true;
 		}
@@ -163,7 +169,7 @@ if ( ! class_exists( 'MgTB_Locations' ) ) {
 		 */
 		public function location_exists( $location, $check_match = true ) {
 			if ( ! $check_match ) {
-				return (bool) mg_tb()->cache->get( $location );
+				return (bool) magical_addons_tb()->cache->get( $location );
 			}
 
 			return (bool) $this->get_matched_id( $location );
@@ -261,7 +267,7 @@ if ( ! class_exists( 'MgTB_Locations' ) ) {
 			 * @param string $location     Location name.
 			 * @param int    $template_id  Template post ID.
 			 */
-			if ( ! apply_filters( 'mgtb/override_location', true, $location, $template_id ) ) {
+			if ( ! apply_filters( 'magical_addons_tb/override_location', true, $location, $template_id ) ) {
 				return $template;
 			}
 
@@ -273,7 +279,7 @@ if ( ! class_exists( 'MgTB_Locations' ) ) {
 			 * @param string $location    Location name.
 			 * @param int    $template_id Template post ID.
 			 */
-			do_action( 'mgtb/location_template', $location, $template_id );
+			do_action( 'magical_addons_tb/location_template', $location, $template_id );
 
 			return __DIR__ . '/../views/location-template.php';
 		}

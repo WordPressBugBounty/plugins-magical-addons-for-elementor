@@ -1,9 +1,13 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 /**
  *  Magical admin notices
  */
-class mgAdminNotice
+class Magical_Addons_Admin_Notice
 {
 
 	/**

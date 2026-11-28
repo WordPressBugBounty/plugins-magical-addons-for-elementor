@@ -1,10 +1,14 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use Elementor\Controls_Manager;
 
-class MG_AddonPieChart extends \Elementor\Widget_Base
+class Magical_Addons_Pie_Chart_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -71,7 +75,7 @@ class MG_AddonPieChart extends \Elementor\Widget_Base
     }
     public function get_script_depends()
     {
-        return ['snap-svg', 'mgpiechart', 'listtopie-active'];
+        return ['magical-addons-snap-svg', 'mgpiechart', 'magical-addons-listtopie-active'];
     }
 
     public function get_style_depends()
@@ -691,12 +695,9 @@ class MG_AddonPieChart extends \Elementor\Widget_Base
         <div class="mg-pchart">
             <?php
             if ($mgpyc_show_title && $mgpyc_title) :
-                printf(
-                    '<%1$s %2$s>%3$s</%1$s>',
-                    mg_validate_html_tag($mgpyc_title_tag),
-                    $this->get_render_attribute_string('mgpyc_title'),
-                    mg_kses_tags($mgpyc_title)
-                );
+                ?>
+                <<?php echo tag_escape($mgpyc_title_tag); ?> <?php $this->print_render_attribute_string('mgpyc_title'); ?>><?php echo wp_kses($mgpyc_title, magical_addons_get_allowed_html_tags()); ?></<?php echo tag_escape($mgpyc_title_tag); ?>>
+                <?php
             endif;
             ?>
             <?php if ($mgpchart) : ?>

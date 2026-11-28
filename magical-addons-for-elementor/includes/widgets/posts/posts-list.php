@@ -1,10 +1,14 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 require_once __DIR__ . '/trait-mg-posts-query-controls.php';
 
-class mgPostListWidget extends \Elementor\Widget_Base
+class Magical_Addons_Post_List_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink, Mg_Posts_Query_Controls_Trait;
+    use Magical_Addons_Pro_Help_Link, Magical_Addons_Posts_Query_Controls_Trait;
     /**
      * Get widget name.
      *
@@ -126,7 +130,7 @@ class mgPostListWidget extends \Elementor\Widget_Base
                 'type' => \Elementor\Controls_Manager::SELECT2,
                 'label_block' => true,
                 'multiple' => true,
-                'options' => mgaddons_post_name(),
+                'options' => magical_addons_post_name(),
                 'condition' => [
                     'mgpl_query_source' => 'custom',
                     'mgpl_posts_filter' => 'show_byid',
@@ -168,7 +172,7 @@ class mgPostListWidget extends \Elementor\Widget_Base
                 'type' => \Elementor\Controls_Manager::SELECT2,
                 'label_block' => true,
                 'multiple' => true,
-                'options' => mgaddons_taxonomy_list(),
+                'options' => magical_addons_taxonomy_list(),
                 'condition' => [
                     'mgpl_query_source' => 'custom',
                     'mgpl_posts_filter!' => 'show_byid',
@@ -1744,7 +1748,7 @@ class mgPostListWidget extends \Elementor\Widget_Base
                                 <div class="mgp-cat cat-list grid-meta <?php if (!has_post_thumbnail()) : ?>empty-img<?php endif; ?>">
                                     <?php
                                     $mpg_cat_list_sanitized = wp_kses_post($mpg_cat_list);
-                                    printf('<span class="mgp-post-cats">%s</span>', $mpg_cat_list_sanitized);
+                                    echo '<span class="mgp-post-cats">' . wp_kses_post($mpg_cat_list) . '</span>';
 
                                     ?>
                                 </div>
@@ -1764,7 +1768,7 @@ class mgPostListWidget extends \Elementor\Widget_Base
                                     <?php
                                     printf(
                                         '<%1$s class="mgp-ptitle">%2$s</%1$s>',
-                                        mg_validate_html_tag($mgpl_title_tag, 'h4'),
+                                        tag_escape(magical_addons_validate_html_tag($mgpl_title_tag, 'h4')),
                                         esc_html(wp_trim_words(get_the_title(), $mgpl_crop_title))
                                     );
                                     ?>
@@ -1773,7 +1777,7 @@ class mgPostListWidget extends \Elementor\Widget_Base
                             <?php if ($mgpl_post_style == '1') : ?>
                                 <div class="mgp-meta mb-3">
                                     <?php if ($settings['mgpl_author_show']) : ?>
-                                        <?php echo wp_kses_post(mgp_post_author()); ?>
+                                        <?php echo wp_kses_post(magical_addons_post_author()); ?>
                                     <?php endif; ?>
                                     <?php if ($settings['mgpl_date_show']) : ?>
                                         <span class="mgp-time">
@@ -1787,21 +1791,24 @@ class mgPostListWidget extends \Elementor\Widget_Base
                             <?php if ($mgpl_desc_show) : ?>
                                 <p><?php echo esc_html(wp_trim_words(get_the_content(), $mgpl_crop_desc, '...')); ?></p>
                             <?php endif; ?>
-                            <?php if ($mgpl_post_btn) : ?>
+                            <?php if ($mgpl_post_btn) :
+                                /* translators: 1: button text, 2: post title */
+                                $btn_aria_label = sprintf(__('%1$s: %2$s', 'magical-addons-for-elementor'), !empty($mgpl_btn_title) ? wp_strip_all_tags($mgpl_btn_title) : __('Read More', 'magical-addons-for-elementor'), get_the_title());
+                            ?>
                                 <?php if ($mgpl_usebtn_icon == 'yes') : ?>
-                                    <a href="<?php the_permalink(); ?>" target="<?php echo esc_attr($mgpl_btn_target); ?>" aria-label="<?php echo esc_attr(sprintf(__('%1$s: %2$s', 'magical-addons-for-elementor'), !empty($mgpl_btn_title) ? $mgpl_btn_title : __('Read More', 'magical-addons-for-elementor'), get_the_title())); ?>" <?php echo $this->get_render_attribute_string('mgpl_btn_title'); ?>>
+                                    <a href="<?php the_permalink(); ?>" target="<?php echo esc_attr($mgpl_btn_target); ?>" aria-label="<?php echo esc_attr($btn_aria_label); ?>" <?php $this->print_render_attribute_string('mgpl_btn_title'); ?>>
                                         <?php if ($mgpl_btn_icon_position == 'left') : ?>
 
                                             <span class="left"><?php \Elementor\Icons_Manager::render_icon($settings['mgpl_btn_icon']); ?></span>
 
                                         <?php endif; ?>
-                                        <span><?php echo mg_kses_tags($mgpl_btn_title); ?></span>
+                                        <span><?php echo wp_kses($mgpl_btn_title, magical_addons_get_allowed_html_tags()); ?></span>
                                         <?php if ($mgpl_btn_icon_position == 'right') : ?>
                                             <span class="right"><?php \Elementor\Icons_Manager::render_icon($settings['mgpl_btn_icon']); ?></span>
                                         <?php endif; ?>
                                     </a>
                                 <?php else : ?>
-                                    <a href="<?php the_permalink(); ?>" target="<?php echo esc_attr($mgpl_btn_target); ?>" aria-label="<?php echo esc_attr(sprintf(__('%1$s: %2$s', 'magical-addons-for-elementor'), !empty($mgpl_btn_title) ? $mgpl_btn_title : __('Read More', 'magical-addons-for-elementor'), get_the_title())); ?>" <?php echo $this->get_render_attribute_string('mgpl_btn_title'); ?>><?php echo  mg_kses_tags($mgpl_btn_title); ?></a>
+                                    <a href="<?php the_permalink(); ?>" target="<?php echo esc_attr($mgpl_btn_target); ?>" aria-label="<?php echo esc_attr($btn_aria_label); ?>" <?php $this->print_render_attribute_string('mgpl_btn_title'); ?>><?php echo wp_kses($mgpl_btn_title, magical_addons_get_allowed_html_tags()); ?></a>
                                 <?php endif; ?>
                             <?php endif; // use btn condition 
                             ?>
@@ -1817,7 +1824,7 @@ class mgPostListWidget extends \Elementor\Widget_Base
                                         );
                                     }
                                     if ($settings['mgpl_comment_show'] == 'yes') {
-                                        mg_plugin_comment_icon();
+                                        magical_addons_plugin_comment_icon();
                                     }
                                     ?>
                                 </div>

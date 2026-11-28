@@ -13,9 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Widget_Breadcrumbs' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Widget_Breadcrumbs' ) ) {
 
-	class MgTB_Widget_Breadcrumbs extends \Elementor\Widget_Base {
+	class Magical_Addons_TB_Widget_Breadcrumbs extends \Elementor\Widget_Base {
 
 		public function get_name() {
 			return 'mgtb-breadcrumbs';

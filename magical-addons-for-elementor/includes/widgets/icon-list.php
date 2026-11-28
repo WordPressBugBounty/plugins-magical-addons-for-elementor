@@ -22,9 +22,9 @@ use Elementor\Utils;
  *
  * @since 1.0.0
  */
-class MgAddon_Icon_List extends \Elementor\Widget_Base
+class Magical_Addons_Icon_List_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -1077,13 +1077,13 @@ class MgAddon_Icon_List extends \Elementor\Widget_Base
 					?>
 
 						<li>
-							<a <?php echo $this->get_render_attribute_string($key1); ?>>
+							<a <?php $this->print_render_attribute_string($key1); ?>>
 
 								<div class="mg-lc-icon-img">
 									<?php if ($item['mglc_icon_type'] == 'image') : ?>
 										<div class="mg-lc-img">
 											<figure>
-												<?php echo Group_Control_Image_Size::get_attachment_image_html($item, 'mglc_img'); ?>
+												<?php echo wp_kses_post(Group_Control_Image_Size::get_attachment_image_html($item, 'mglc_img')); ?>
 											</figure>
 										</div>
 									<?php else : ?>
@@ -1098,7 +1098,7 @@ class MgAddon_Icon_List extends \Elementor\Widget_Base
 										<span class="mg-lc-title"><?php echo esc_html($item['text']); ?></span>
 									<?php endif; ?>
 									<?php if ($mglc_show_sub_title) : ?>
-										<span class="mg-lc-subtitle"><?php echo mg_kses_tags($item['mg_subtitle']); ?></span>
+										<span class="mg-lc-subtitle"><?php echo wp_kses($item['mg_subtitle'], magical_addons_get_allowed_html_tags()); ?></span>
 									<?php endif; ?>
 								</div>
 
@@ -1147,13 +1147,13 @@ class MgAddon_Icon_List extends \Elementor\Widget_Base
 					?>
 
 						<li>
-							<a <?php echo $this->get_render_attribute_string($key1); ?>>
+							<a <?php $this->print_render_attribute_string($key1); ?>>
 
 								<div class="mg-lc-icon-img">
 									<?php if ($item['mglc_icon_type'] == 'image') : ?>
 										<div class="mg-lc-img">
 											<figure>
-												<?php echo Group_Control_Image_Size::get_attachment_image_html($item, 'mglc_img'); ?>
+												<?php echo wp_kses_post(Group_Control_Image_Size::get_attachment_image_html($item, 'mglc_img')); ?>
 											</figure>
 										</div>
 									<?php else : ?>

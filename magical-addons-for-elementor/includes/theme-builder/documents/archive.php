@@ -3,9 +3,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-if ( ! class_exists( 'MgTB_Document_Archive' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Document_Archive' ) ) {
 
-	class MgTB_Document_Archive extends MgTB_Document {
+	class Magical_Addons_TB_Document_Archive extends Magical_Addons_TB_Document {
 
 		public static function get_type() {
 			return 'archive';

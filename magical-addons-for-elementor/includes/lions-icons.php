@@ -1,9 +1,13 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 /**
  * Line Awesome Icons Integration for Magical Addons
  */
-class MGLine_Awesome_Icons
+class Magical_Addons_Line_Awesome_Icons
 {
 
     private static $instance = null;
@@ -90,4 +94,4 @@ class MGLine_Awesome_Icons
 }
 
 // Initialize
-MGLine_Awesome_Icons::get_instance();
+Magical_Addons_Line_Awesome_Icons::get_instance();

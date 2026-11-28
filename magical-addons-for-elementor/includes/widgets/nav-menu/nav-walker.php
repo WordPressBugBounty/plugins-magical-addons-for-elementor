@@ -1,11 +1,15 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 /**
  * Custom walker class.
  * @package MovePro
  */
 
-class Mg_Addons_Walker_Nav_Menu extends \Walker_Nav_Menu
+class Magical_Addons_Walker_Nav_Menu extends \Walker_Nav_Menu
 {
 
     /**

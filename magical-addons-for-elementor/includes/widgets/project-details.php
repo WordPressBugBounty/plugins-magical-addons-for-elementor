@@ -1,9 +1,13 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 use Elementor\Group_Control_Image_Size;
 
 
-class BkProjectDetails extends \Elementor\Widget_Base
+class Magical_Addons_Project_Details extends \Elementor\Widget_Base
 {
 
     /**

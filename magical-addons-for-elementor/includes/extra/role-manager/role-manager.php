@@ -3,7 +3,7 @@
 /**
  * Magical Addons Role Manager with Tabs and Accordions
  * 
- * Adds role management capabilities for Elementor similar to Elementor Pro
+ * Adds role management capabilities for Elementor
  * with a tabbed interface for different user roles
  */
 
@@ -24,7 +24,7 @@ class Magical_Elementor_Role_Manager
      */
     private $wp_capabilities = [
         'free_caps' => [],
-        'pro_caps' => [] // Pro capabilities will include WooCommerce capabilities when active
+        'pro_caps'  => [],
     ];
 
     /**
@@ -35,48 +35,13 @@ class Magical_Elementor_Role_Manager
     private $user_roles = [];
 
     /**
-     * Pro status cache
-     * 
-     * @var bool|null
-     */
-    private $is_pro = null;
-
-    /**
      * Constructor
      */
     public function __construct()
     {
-        // Initialize default capabilities
-        $this->set_default_capabilities();
-
         add_action('init', [$this, 'load_caps']);
-        // Removed: add_action('admin_menu', [$this, 'register_admin_menu'], 50);
-        // Role Manager is now integrated into the React admin panel
         add_action('admin_enqueue_scripts', [$this, 'enqueue_scripts']);
         add_action('wp_ajax_magical_save_role_manager', [$this, 'save_role_settings']);
-    }
-
-    /**
-     * Check if WooCommerce is active
-     * 
-     * @return bool True if WooCommerce is active
-     */
-    private function is_woocommerce_active()
-    {
-        return class_exists('WooCommerce');
-    }
-
-    /**
-     * Check if premium version is active
-     * 
-     * @return bool Pro status
-     */
-    private function get_pro_status()
-    {
-        if ($this->is_pro === null) {
-            $this->is_pro = (bool) get_option('mgporv_active', false);
-        }
-        return $this->is_pro;
     }
 
     /**
@@ -84,81 +49,27 @@ class Magical_Elementor_Role_Manager
      */
     public function load_caps()
     {
-        // Initialize capabilities with translations
+        // Initialize capabilities with translations - all standard capabilities fully accessible
         $this->wp_capabilities['free_caps'] = [
             'publish_posts' => __('Publish Posts', 'magical-addons-for-elementor'),
             'publish_pages' => __('Publish Pages', 'magical-addons-for-elementor'),
+            'edit_posts'    => __('Edit Posts', 'magical-addons-for-elementor'),
+            'edit_pages'    => __('Edit Pages', 'magical-addons-for-elementor'),
+            'upload_files'  => __('Upload Files', 'magical-addons-for-elementor'),
         ];
 
-        $this->wp_capabilities['pro_caps'] = [
-            'edit_posts' => __('Edit Posts', 'magical-addons-for-elementor'),
-            'edit_pages' => __('Edit Pages', 'magical-addons-for-elementor'),
-            'upload_files' => __('Upload Files', 'magical-addons-for-elementor'),
-        ];
+        $this->wp_capabilities['pro_caps'] = [];
 
-        // Add WooCommerce capabilities to pro_caps when WooCommerce is active
-        if ($this->is_woocommerce_active()) {
-            $this->wp_capabilities['pro_caps'] = array_merge($this->wp_capabilities['pro_caps'], [
-                'manage_woocommerce' => __('Manage WooCommerce', 'magical-addons-for-elementor'),
-                'edit_products' => __('Edit Products', 'magical-addons-for-elementor'),
-                'edit_published_products' => __('Edit Published Products', 'magical-addons-for-elementor'),
-                'publish_products' => __('Publish Products', 'magical-addons-for-elementor'),
-                'read_private_products' => __('Read Private Products', 'magical-addons-for-elementor'),
-                'view_woocommerce_reports' => __('View WooCommerce Reports', 'magical-addons-for-elementor'),
-            ]);
-        }
+        // Allow extensions or Pro to register additional capabilities
+        $this->wp_capabilities = apply_filters('magical_addons_role_manager_capabilities', $this->wp_capabilities);
 
         // Initialize user roles with translations
         $this->user_roles = [
-            'editor' => __('Editor', 'magical-addons-for-elementor'),
-            'author' => __('Author', 'magical-addons-for-elementor'),
+            'editor'      => __('Editor', 'magical-addons-for-elementor'),
+            'author'      => __('Author', 'magical-addons-for-elementor'),
             'contributor' => __('Contributor', 'magical-addons-for-elementor'),
-            'subscriber' => __('Subscriber', 'magical-addons-for-elementor'),
+            'subscriber'  => __('Subscriber', 'magical-addons-for-elementor'),
         ];
-    }
-
-    /**
-     * Set default WordPress capabilities for roles
-     */
-    private function set_default_capabilities()
-    {
-        static $defaults_checked = false;
-
-        // Only check once per request
-        if ($defaults_checked) {
-            return;
-        }
-        $defaults_checked = true;
-
-        // Only set defaults if it hasn't been done before
-        if (get_option('magical_role_manager_defaults_set')) {
-            return;
-        }
-
-        // Editor Role
-        $editor = get_role('editor');
-        if ($editor) {
-            $editor->add_cap('publish_posts');
-            $editor->add_cap('publish_pages');
-            if ($this->get_pro_status()) {
-                $editor->add_cap('edit_posts');
-                $editor->add_cap('edit_pages');
-                $editor->add_cap('upload_files');
-            }
-        }
-
-        // Author Role
-        $author = get_role('author');
-        if ($author) {
-            $author->add_cap('publish_posts');
-            if ($this->get_pro_status()) {
-                $author->add_cap('edit_posts');
-                $author->add_cap('upload_files');
-            }
-        }
-
-        // Mark as initialized
-        update_option('magical_role_manager_defaults_set', true);
     }
 
     /**
@@ -167,12 +78,12 @@ class Magical_Elementor_Role_Manager
     public function register_admin_menu()
     {
         add_submenu_page(
-            'magical-addons', // Parent menu slug
-            __('Role Manager', 'magical-addons-for-elementor'), // Page title
-            __('Role Manager', 'magical-addons-for-elementor'), // Menu title
-            'manage_options', // Capability
-            'magical-role-manager', // Menu slug
-            [$this, 'render_role_manager_page'] // Callback function
+            'magical-addons',
+            __('Role Manager', 'magical-addons-for-elementor'),
+            __('Role Manager', 'magical-addons-for-elementor'),
+            'manage_options',
+            'magical-role-manager',
+            [$this, 'render_role_manager_page']
         );
     }
 
@@ -209,10 +120,10 @@ class Magical_Elementor_Role_Manager
             'magical-role-manager',
             'MagicalRoleManager',
             [
-                'nonce' => wp_create_nonce('magical_role_manager_nonce'),
-                'ajaxurl' => admin_url('admin-ajax.php'),
+                'nonce'       => wp_create_nonce('magical_role_manager_nonce'),
+                'ajaxurl'     => admin_url('admin-ajax.php'),
                 'saveSuccess' => __('Role Manager settings updated successfully.', 'magical-addons-for-elementor'),
-                'saveError' => __('Error saving settings. Please try again.', 'magical-addons-for-elementor'),
+                'saveError'   => __('Error saving settings. Please try again.', 'magical-addons-for-elementor'),
             ]
         );
     }
@@ -275,7 +186,6 @@ class Magical_Elementor_Role_Manager
             }
 
             $updated_roles = [];
-            $mgporv_active = $this->get_pro_status();
 
             foreach ($roles_data as $role_key => $capabilities) {
                 // Sanitize role key
@@ -299,21 +209,18 @@ class Magical_Elementor_Role_Manager
 
                 // Add selected capabilities
                 foreach ($capabilities as $cap_key => $enabled) {
-                    // Validate capability
                     if (!$this->is_valid_capability($cap_key)) {
                         continue;
                     }
 
-                    $is_pro_cap = isset($this->wp_capabilities['pro_caps'][$cap_key]);
-
-                    if ($enabled && (!$is_pro_cap || ($is_pro_cap && $mgporv_active))) {
+                    if ($enabled) {
                         $role->add_cap($cap_key);
                     }
                 }
             }
 
             wp_send_json_success([
-                'message' => esc_html__('Role Manager settings updated successfully.', 'magical-addons-for-elementor'),
+                'message'       => esc_html__('Role Manager settings updated successfully.', 'magical-addons-for-elementor'),
                 'updated_roles' => array_map('esc_html', $updated_roles)
             ]);
         } catch (Exception $e) {
@@ -340,12 +247,11 @@ class Magical_Elementor_Role_Manager
     /**
      * Render a role tab content
      * 
-     * @param string $role_key Role key
-     * @param string $role_name Role name
+     * @param string  $role_key Role key
+     * @param string  $role_name Role name
      * @param WP_Role $role_obj Role object
-     * @param bool $mgporv_active Pro status
      */
-    private function render_role_tab_content($role_key, $role_name, $role_obj, $mgporv_active)
+    private function render_role_tab_content($role_key, $role_name, $role_obj)
     {
     ?>
         <div id="tab-<?php echo esc_attr($role_key); ?>" class="magical-tab-content">
@@ -359,8 +265,8 @@ class Magical_Elementor_Role_Manager
             <table class="form-table">
                 <tbody>
                     <?php
-                    // Render free capabilities
-                    foreach ($this->wp_capabilities['free_caps'] as $wp_cap => $wp_cap_title) :
+                    $all_rendered_caps = array_merge($this->wp_capabilities['free_caps'], $this->wp_capabilities['pro_caps']);
+                    foreach ($all_rendered_caps as $wp_cap => $wp_cap_title) :
                         $has_wp_cap = $role_obj && $role_obj->has_cap($wp_cap);
                     ?>
                         <tr>
@@ -376,34 +282,6 @@ class Magical_Elementor_Role_Manager
                                         name="roles[<?php echo esc_attr($role_key); ?>][<?php echo esc_attr($wp_cap); ?>]"
                                         value="1"
                                         <?php checked($has_wp_cap); ?>>
-                                    <span class="magic-slider"></span>
-                                </label>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-
-                    <?php
-                    // Render pro capabilities
-                    foreach ($this->wp_capabilities['pro_caps'] as $wp_cap => $wp_cap_title) :
-                        $has_wp_cap = $role_obj && $role_obj->has_cap($wp_cap);
-                    ?>
-                        <tr class="<?php echo !$mgporv_active ? 'pro-feature' : ''; ?>">
-                            <th scope="row">
-                                <label for="<?php echo esc_attr("{$role_key}_{$wp_cap}"); ?>">
-                                    <?php echo esc_html($wp_cap_title); ?>
-                                    <?php if (!$mgporv_active) : ?>
-                                        <span class="pro-badge"><?php esc_html_e('Pro', 'magical-addons-for-elementor'); ?></span>
-                                    <?php endif; ?>
-                                </label>
-                            </th>
-                            <td>
-                                <label class="magical-switch">
-                                    <input type="checkbox"
-                                        id="<?php echo esc_attr("{$role_key}_{$wp_cap}"); ?>"
-                                        name="roles[<?php echo esc_attr($role_key); ?>][<?php echo esc_attr($wp_cap); ?>]"
-                                        value="1"
-                                        <?php checked($has_wp_cap); ?>
-                                        <?php echo !$mgporv_active ? 'disabled' : ''; ?>>
                                     <span class="magic-slider"></span>
                                 </label>
                             </td>
@@ -425,23 +303,14 @@ class Magical_Elementor_Role_Manager
             wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'magical-addons-for-elementor'));
         }
 
-        $mgporv_active = $this->get_pro_status();
         $success_message = '';
 
         // Verify nonce and process form submission
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (isset($_SERVER['REQUEST_METHOD']) && 'POST' === $_SERVER['REQUEST_METHOD']) {
             if (!check_admin_referer('magical_role_manager_nonce', 'magical_role_manager_nonce')) {
                 wp_die(esc_html__('Security check failed', 'magical-addons-for-elementor'));
             }
 
-            $success_message = '<div class="notice notice-success is-dismissible"><p>' .
-                esc_html__('Role Manager settings updated successfully.', 'magical-addons-for-elementor') .
-                '</p></div>';
-        }
-
-        // Sanitize GET parameter
-        $updated = isset($_GET['updated']) ? sanitize_text_field(wp_unslash($_GET['updated'])) : '';
-        if ($updated === '1') {
             $success_message = '<div class="notice notice-success is-dismissible"><p>' .
                 esc_html__('Role Manager settings updated successfully.', 'magical-addons-for-elementor') .
                 '</p></div>';
@@ -460,7 +329,7 @@ class Magical_Elementor_Role_Manager
                             <?php
                             foreach ($this->user_roles as $role_key => $role_name) :
                                 $role_obj = $this->get_role_object($role_key);
-                                $this->render_role_tab_content($role_key, $role_name, $role_obj, $mgporv_active);
+                                $this->render_role_tab_content($role_key, $role_name, $role_obj);
                             endforeach;
                             ?>
                         </div>
@@ -479,24 +348,6 @@ class Magical_Elementor_Role_Manager
                     }
                     ?>
                 </div>
-
-                <?php if (!$mgporv_active) : ?>
-                    <div class="magical-role-manager-sidebar">
-                        <div class="magical-pro-notice">
-                            <p><?php esc_html_e('🔥 Unlock Full Role Manager + All Pro Features:', 'magical-addons-for-elementor'); ?></p>
-                            <ul>
-                                <li><?php esc_html_e('• Edit Posts & Pages Management', 'magical-addons-for-elementor'); ?></li>
-                                <li><?php esc_html_e('• File Upload Permissions', 'magical-addons-for-elementor'); ?></li>
-                                <li><?php esc_html_e('• Advanced Role Controls', 'magical-addons-for-elementor'); ?></li>
-                                <li><?php esc_html_e('• WooCommerce Products & Reports Access', 'magical-addons-for-elementor'); ?></li>
-                                <li><?php esc_html_e('• Plus Custom Code, Conditional Display, GSAP Animations & 18+ Pro Widgets', 'magical-addons-for-elementor'); ?></li>
-                            </ul>
-                            <a href="https://magic.wpcolors.net/pricing-plan/#mgpricing" target="_blank" class="magical-upgrade-button">
-                                <?php esc_html_e('🚀 Get Pro — From $21/year', 'magical-addons-for-elementor'); ?>
-                            </a>
-                        </div>
-                    </div>
-                <?php endif; ?>
             </div>
         </div>
 <?php
@@ -505,17 +356,12 @@ class Magical_Elementor_Role_Manager
 
 /**
  * Initialize the Role Manager
- * 
- * Since this file is loaded during the plugins_loaded hook,
- * we need to initialize directly or use a later hook
  */
 function magical_initialize_role_manager()
 {
     new Magical_Elementor_Role_Manager();
 }
 
-// Initialize immediately since file is loaded after plugins_loaded
-// Check if we're in admin before initializing
 if (is_admin()) {
     magical_initialize_role_manager();
 }

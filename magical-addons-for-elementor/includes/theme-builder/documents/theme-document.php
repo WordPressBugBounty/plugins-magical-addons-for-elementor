@@ -10,9 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Document' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Document' ) ) {
 
-	abstract class MgTB_Document extends \Elementor\Core\Base\Document {
+	abstract class Magical_Addons_TB_Document extends \Elementor\Core\Base\Document {
 
 		/**
 		 * Theme location this document renders in.
@@ -121,19 +121,19 @@ if ( ! class_exists( 'MgTB_Document' ) ) {
 		 * Render with the preview query while editing.
 		 */
 		public function get_content( $with_css = false ) {
-			return mg_tb()->preview->wrap( $this, function () use ( $with_css ) {
+			return magical_addons_tb()->preview->wrap( $this, function () use ( $with_css ) {
 				return \Elementor\Plugin::instance()->frontend->get_builder_content_for_display( $this->get_main_id(), $with_css );
 			} );
 		}
 
 		public function get_elements_raw_data( $data = null, $with_html_content = false ) {
-			return mg_tb()->preview->wrap( $this, function () use ( $data, $with_html_content ) {
+			return magical_addons_tb()->preview->wrap( $this, function () use ( $data, $with_html_content ) {
 				return parent::get_elements_raw_data( $data, $with_html_content );
 			} );
 		}
 
 		public function render_element( $element_data ) {
-			return mg_tb()->preview->wrap( $this, function () use ( $element_data ) {
+			return magical_addons_tb()->preview->wrap( $this, function () use ( $element_data ) {
 				return parent::render_element( $element_data );
 			} );
 		}
@@ -153,7 +153,7 @@ if ( ! class_exists( 'MgTB_Document' ) ) {
 		 * Editor "Preview" button opens a matching real page with the template forced.
 		 */
 		public function get_wp_preview_url() {
-			return mg_tb()->preview->get_preview_url( $this );
+			return magical_addons_tb()->preview->get_preview_url( $this );
 		}
 
 		public function get_container_attributes() {

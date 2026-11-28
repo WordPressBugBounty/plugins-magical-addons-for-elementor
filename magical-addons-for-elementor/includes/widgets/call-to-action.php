@@ -1,13 +1,16 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 use \Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 
 
-class MgAddon_Call_To_Action extends \Elementor\Widget_Base
+class Magical_Addons_Call_To_Action_Widget extends \Elementor\Widget_Base
 {
-    use mgGlobalButton;
-    use mgProHelpLink;
+    use Magical_Addons_Global_Button;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -1857,18 +1860,14 @@ class MgAddon_Call_To_Action extends \Elementor\Widget_Base
 
                 <?php
                 if ($mg_cta_title) :
-                    printf(
-                        '<%1$s %2$s>%3$s %4$s</%1$s>',
-                        mg_validate_html_tag($mg_cta_title_tag),
-                        $this->get_render_attribute_string('mg_cta_title'),
-                        mg_kses_tags($mg_cta_title),
-                        '<span>' . wp_kses_post($mg_cta_highlight) . '</span>'
-                    );
+                    echo '<' . tag_escape(magical_addons_validate_html_tag($mg_cta_title_tag)) . ' ';
+                    $this->print_render_attribute_string('mg_cta_title');
+                    echo '>' . wp_kses($mg_cta_title, magical_addons_get_allowed_html_tags()) . ' <span>' . wp_kses_post($mg_cta_highlight) . '</span></' . tag_escape(magical_addons_validate_html_tag($mg_cta_title_tag)) . '>';
                 endif;
                 ?>
 
                 <?php if ($mg_cta_desc) : ?>
-                    <p <?php echo $this->get_render_attribute_string('mg_cta_desc'); ?>><?php echo wp_kses_post($mg_cta_desc); ?></p>
+                    <p <?php $this->print_render_attribute_string('mg_cta_desc'); ?>><?php echo wp_kses_post($mg_cta_desc); ?></p>
                 <?php endif; ?>
             </div>
             <div class="mg-cta-btn">
@@ -1916,18 +1915,14 @@ class MgAddon_Call_To_Action extends \Elementor\Widget_Base
 
                 <?php
                 if ($mg_cta_title) :
-                    printf(
-                        '<%1$s %2$s>%3$s %4$s</%1$s>',
-                        mg_validate_html_tag($mg_cta_title_tag),
-                        $this->get_render_attribute_string('mg_cta_title'),
-                        mg_kses_tags($mg_cta_title),
-                        '<span>' . wp_kses_post($mg_cta_highlight) . '</span>'
-                    );
+                    echo '<' . tag_escape(magical_addons_validate_html_tag($mg_cta_title_tag)) . ' ';
+                    $this->print_render_attribute_string('mg_cta_title');
+                    echo '>' . wp_kses($mg_cta_title, magical_addons_get_allowed_html_tags()) . ' <span>' . wp_kses_post($mg_cta_highlight) . '</span></' . tag_escape(magical_addons_validate_html_tag($mg_cta_title_tag)) . '>';
                 endif;
                 ?>
 
                 <?php if ($mg_cta_desc) : ?>
-                    <p <?php echo $this->get_render_attribute_string('mg_cta_desc'); ?>><?php echo wp_kses_post($mg_cta_desc); ?></p>
+                    <p <?php $this->print_render_attribute_string('mg_cta_desc'); ?>><?php echo wp_kses_post($mg_cta_desc); ?></p>
                 <?php endif; ?>
                 <div class="mg-cta-btn">
                     <?php
@@ -1945,7 +1940,7 @@ class MgAddon_Call_To_Action extends \Elementor\Widget_Base
             <div class="mg-cta-img">
                 <figure>
 
-                    <?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'mgcla_img'); ?>
+                    <?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'mgcla_img')); ?>
 
                 </figure>
             </div>
@@ -2021,18 +2016,18 @@ class MgAddon_Call_To_Action extends \Elementor\Widget_Base
 
         if (($mg_flip_usebtn_icon == 'yes' && $btn == 1) || ($mg_flip_usebtn2_icon == 'yes' && $btn == 2)) :
         ?>
-            <a <?php echo $this->get_render_attribute_string($btn_attr); ?>>
+            <a <?php $this->print_render_attribute_string($btn_attr); ?>>
                 <?php if ($mg_flipbtn_icon_position == 'left') : ?>
                     <span class="left"><?php \Elementor\Icons_Manager::render_icon($mg_flip_btn_selected_icon); ?></span>
 
                 <?php endif; ?>
-                <span><?php echo mg_kses_tags($mg_flip_btn_title); ?></span>
+                <span><?php echo wp_kses($mg_flip_btn_title, magical_addons_get_allowed_html_tags()); ?></span>
                 <?php if ($mg_flipbtn_icon_position == 'right') : ?>
                     <span class="right"><?php \Elementor\Icons_Manager::render_icon($mg_flip_btn_selected_icon); ?></span>
                 <?php endif; ?>
             </a>
         <?php else : ?>
-            <a <?php echo $this->get_render_attribute_string($btn_attr); ?>><?php echo  mg_kses_tags($mg_flip_btn_title); ?></a>
+            <a <?php $this->print_render_attribute_string($btn_attr); ?>><?php echo wp_kses($mg_flip_btn_title, magical_addons_get_allowed_html_tags()); ?></a>
         <?php endif; ?>
 <?php
 

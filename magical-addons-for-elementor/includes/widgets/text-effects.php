@@ -4,9 +4,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class MgAddon_text_effects extends \Elementor\Widget_Base
+class Magical_Addons_Text_Effects_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -367,7 +367,7 @@ class MgAddon_text_effects extends \Elementor\Widget_Base
 		$header_size = sanitize_text_field($settings['header_size']);
 		$title_attr = $this->get_render_attribute_string('title');
 
-		$title_html = sprintf('<%1$s><span %2$s>%3$s</span></%1$s>', mg_validate_html_tag($header_size), $title_attr, $title);
+		$title_html = sprintf('<%1$s><span %2$s>%3$s</span></%1$s>', tag_escape(magical_addons_validate_html_tag($header_size)), $title_attr, $title);
 ?>
 
 		<div class="mg-text-effects <?php echo esc_attr($settings['mg_text_effect']); ?>">

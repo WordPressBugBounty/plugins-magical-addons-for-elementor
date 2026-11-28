@@ -15,9 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Conditions_Cache' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Conditions_Cache' ) ) {
 
-	class MgTB_Conditions_Cache {
+	class Magical_Addons_TB_Conditions_Cache {
 
 		/**
 		 * Cached data.
@@ -33,7 +33,7 @@ if ( ! class_exists( 'MgTB_Conditions_Cache' ) ) {
 		 */
 		public function get_all() {
 			if ( null === $this->cache ) {
-				$this->cache = get_option( MgTB::CACHE_OPTION, null );
+				$this->cache = get_option( Magical_Addons_TB::CACHE_OPTION, null );
 
 				if ( ! is_array( $this->cache ) ) {
 					$this->cache = $this->regenerate();
@@ -62,24 +62,35 @@ if ( ! class_exists( 'MgTB_Conditions_Cache' ) ) {
 		public function regenerate() {
 			global $wpdb;
 
-			$types   = array_keys( MgTB::get_document_types() );
-			$in      = "'" . implode( "','", array_map( 'esc_sql', $types ) ) . "'";
-			$cache   = [];
+			$types = array_keys( Magical_Addons_TB::get_document_types() );
+			$cache = [];
 
+			if ( empty( $types ) ) {
+				update_option( Magical_Addons_TB::CACHE_OPTION, $cache, false );
+				return $cache;
+			}
+
+			$placeholders = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$rows = $wpdb->get_results(
-				"SELECT p.ID AS id, pm_type.meta_value AS type, pm_cond.meta_value AS conditions
-				FROM {$wpdb->posts} AS p
-				INNER JOIN {$wpdb->postmeta} AS pm_type ON p.ID = pm_type.post_id AND pm_type.meta_key = '_elementor_template_type'
-				INNER JOIN {$wpdb->postmeta} AS pm_cond ON p.ID = pm_cond.post_id AND pm_cond.meta_key = '_elementor_conditions'
-				WHERE p.post_type = 'elementor_library'
-				AND p.post_status = 'publish'
-				AND pm_type.meta_value IN ({$in})
-				AND pm_cond.meta_value != ''",
+				$wpdb->prepare(
+					"SELECT p.ID AS id, pm_type.meta_value AS type, pm_cond.meta_value AS conditions
+					FROM {$wpdb->posts} AS p
+					INNER JOIN {$wpdb->postmeta} AS pm_type ON p.ID = pm_type.post_id AND pm_type.meta_key = '_elementor_template_type'
+					INNER JOIN {$wpdb->postmeta} AS pm_cond ON p.ID = pm_cond.post_id AND pm_cond.meta_key = '_elementor_conditions'
+					WHERE p.post_type = 'elementor_library'
+					AND p.post_status = 'publish'
+					AND pm_type.meta_value IN ($placeholders)
+					AND pm_cond.meta_value != ''",
+					$types
+				),
 				ARRAY_A
 			);
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 
 			foreach ( (array) $rows as $row ) {
-				$location = MgTB::get_type_location( $row['type'] );
+				$location = Magical_Addons_TB::get_type_location( $row['type'] );
 				if ( ! $location ) {
 					continue;
 				}
@@ -92,7 +103,7 @@ if ( ! class_exists( 'MgTB_Conditions_Cache' ) ) {
 				$cache[ $location ][ (int) $row['id'] ] = array_values( array_filter( array_map( 'strval', $conditions ) ) );
 			}
 
-			update_option( MgTB::CACHE_OPTION, $cache, false );
+			update_option( Magical_Addons_TB::CACHE_OPTION, $cache, false );
 			$this->cache = $cache;
 
 			return $cache;
@@ -103,7 +114,7 @@ if ( ! class_exists( 'MgTB_Conditions_Cache' ) ) {
 		 */
 		public function purge() {
 			$this->cache = null;
-			delete_option( MgTB::CACHE_OPTION );
+			delete_option( Magical_Addons_TB::CACHE_OPTION );
 		}
 	}
 }

@@ -124,7 +124,7 @@ class Magical_Addons_REST_API {
             array(
                 'methods'             => WP_REST_Server::CREATABLE,
                 'callback'            => array( $this, 'create_tb_template' ),
-                'permission_callback' => array( $this, 'permissions_check' ),
+                'permission_callback' => array( $this, 'create_tb_template_check' ),
             ),
         ) );
 
@@ -132,7 +132,7 @@ class Magical_Addons_REST_API {
         register_rest_route( self::NAMESPACE, '/theme-builder/templates/(?P<id>\d+)', array(
             'methods'             => WP_REST_Server::DELETABLE,
             'callback'            => array( $this, 'delete_tb_template' ),
-            'permission_callback' => array( $this, 'permissions_check' ),
+            'permission_callback' => array( $this, 'delete_tb_template_check' ),
             'args'                => array(
                 'id' => array(
                     'validate_callback' => function ( $param ) {
@@ -154,7 +154,7 @@ class Magical_Addons_REST_API {
         register_rest_route( self::NAMESPACE, '/theme-builder/templates/(?P<id>\d+)/conditions', array(
             'methods'             => WP_REST_Server::CREATABLE,
             'callback'            => array( $this, 'save_tb_conditions' ),
-            'permission_callback' => array( $this, 'permissions_check' ),
+            'permission_callback' => array( $this, 'edit_tb_template_check' ),
             'args'                => array(
                 'id' => array(
                     'validate_callback' => function ( $param ) {
@@ -253,9 +253,9 @@ class Magical_Addons_REST_API {
             update_option( 'magical_addons', $widgets );
         }
 
-        // Save pro widgets (requires active pro license)
+        // Save pro widgets (requires active pro plugin)
         if ( isset( $params['proWidgets'] ) && is_array( $params['proWidgets'] ) ) {
-            if ( get_option( 'mgporv_active', false ) ) {
+            if ( class_exists( 'magicalAddonsProMain' ) ) {
                 $pro_widgets = $this->sanitize_widget_settings( $params['proWidgets'] );
                 update_option( 'magical_addons_pro', $pro_widgets );
             }
@@ -314,7 +314,7 @@ class Magical_Addons_REST_API {
         }
 
         if ( isset( $params['proWidgets'] ) && is_array( $params['proWidgets'] ) ) {
-            if ( get_option( 'mgporv_active', false ) ) {
+            if ( class_exists( 'magicalAddonsProMain' ) ) {
                 $pro_widgets = $this->sanitize_widget_settings( $params['proWidgets'] );
                 update_option( 'magical_addons_pro', $pro_widgets );
             }
@@ -367,21 +367,18 @@ class Magical_Addons_REST_API {
      * @return array
      */
     private function get_managed_role_capabilities() {
-        return array(
+        $caps = array(
             'free' => array(
                 'publish_posts',
                 'publish_pages',
-            ),
-            'pro'  => array(
                 'edit_posts',
                 'edit_pages',
                 'upload_files',
-                'elementor_editor',
-                'theme_builder',
-                'template_library',
-                'magical_widgets',
             ),
+            'pro'  => array(),
         );
+
+        return apply_filters( 'magical_addons_managed_role_capabilities', $caps );
     }
 
     /**
@@ -427,8 +424,8 @@ class Magical_Addons_REST_API {
      * @return array Sanitized and persisted role manager map.
      */
     private function save_role_manager_data( $raw_role_manager ) {
-        $is_pro = (bool) get_option( 'mgporv_active', false );
         $caps = $this->get_managed_role_capabilities();
+        $allowed_caps = array_merge( $caps['free'], $caps['pro'] );
         $sanitized = $this->sanitize_role_manager_settings( $raw_role_manager );
         $current = $this->get_populated_role_manager();
 
@@ -443,10 +440,7 @@ class Magical_Addons_REST_API {
             }
 
             foreach ( $role_caps as $cap => $enabled ) {
-                $is_free_cap = in_array( $cap, $caps['free'], true );
-                $is_pro_cap = in_array( $cap, $caps['pro'], true );
-
-                if ( ! $is_free_cap && ! ( $is_pro_cap && $is_pro ) ) {
+                if ( ! in_array( $cap, $allowed_caps, true ) ) {
                     continue;
                 }
 
@@ -595,6 +589,62 @@ class Magical_Addons_REST_API {
     }
 
     /**
+     * Check if user can delete a Theme Builder template
+     *
+     * @param WP_REST_Request $request
+     * @return bool|WP_Error
+     */
+    public function delete_tb_template_check( $request ) {
+        $id = absint( $request->get_param( 'id' ) );
+        if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'delete_post', $id ) ) {
+            return new WP_Error(
+                'rest_forbidden',
+                __( 'You do not have permission to delete this template.', 'magical-addons-for-elementor' ),
+                array( 'status' => 403 )
+            );
+        }
+        return true;
+    }
+
+    /**
+     * Check if user can create and publish Theme Builder templates.
+     *
+     * @return bool|WP_Error
+     */
+    public function create_tb_template_check() {
+        $post_type_obj = get_post_type_object( 'elementor_library' );
+        $create_cap    = ( $post_type_obj && isset( $post_type_obj->cap->create_posts ) ) ? $post_type_obj->cap->create_posts : 'edit_posts';
+        $publish_cap   = ( $post_type_obj && isset( $post_type_obj->cap->publish_posts ) ) ? $post_type_obj->cap->publish_posts : 'publish_posts';
+
+        if ( ! current_user_can( 'manage_options' ) || ! current_user_can( $create_cap ) || ! current_user_can( $publish_cap ) ) {
+            return new WP_Error(
+                'rest_forbidden',
+                __( 'You do not have permission to create and publish templates.', 'magical-addons-for-elementor' ),
+                array( 'status' => 403 )
+            );
+        }
+        return true;
+    }
+
+    /**
+     * Check if user can edit a specific Theme Builder template's conditions.
+     *
+     * @param WP_REST_Request $request
+     * @return bool|WP_Error
+     */
+    public function edit_tb_template_check( $request ) {
+        $id = absint( $request->get_param( 'id' ) );
+        if ( ! current_user_can( 'manage_options' ) || ! $id || ! current_user_can( 'edit_post', $id ) ) {
+            return new WP_Error(
+                'rest_forbidden',
+                __( 'You do not have permission to edit this template.', 'magical-addons-for-elementor' ),
+                array( 'status' => 403 )
+            );
+        }
+        return true;
+    }
+
+    /**
      * Get plugins status
      *
      * @param WP_REST_Request $request
@@ -674,7 +724,6 @@ class Magical_Addons_REST_API {
 
         // Include required files for installation
         require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/misc.php';
         require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
         require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
 
@@ -726,32 +775,6 @@ class Magical_Addons_REST_API {
             );
         }
 
-        // Auto-activate if requested
-        $activate = $request->get_param( 'activate' );
-        if ( $activate ) {
-            // Refresh installed plugins list
-            $installed_plugins = get_plugins();
-            $plugin_file = $this->get_plugin_file_from_slug( $slug, $installed_plugins );
-            
-            if ( $plugin_file ) {
-                $activation_result = activate_plugin( $plugin_file );
-                
-                if ( is_wp_error( $activation_result ) ) {
-                    return rest_ensure_response( array(
-                        'success' => true,
-                        'message' => __( 'Plugin installed but activation failed.', 'magical-addons-for-elementor' ),
-                        'activated' => false,
-                    ) );
-                }
-                
-                return rest_ensure_response( array(
-                    'success' => true,
-                    'message' => __( 'Plugin installed and activated successfully.', 'magical-addons-for-elementor' ),
-                    'activated' => true,
-                ) );
-            }
-        }
-
         return rest_ensure_response( array(
             'success' => true,
             'message' => __( 'Plugin installed successfully.', 'magical-addons-for-elementor' ),
@@ -765,6 +788,14 @@ class Magical_Addons_REST_API {
      * @return WP_REST_Response
      */
     public function activate_plugin( $request ) {
+        if ( ! current_user_can( 'activate_plugins' ) ) {
+            return new WP_Error(
+                'rest_forbidden',
+                __( 'You do not have permission to activate plugins.', 'magical-addons-for-elementor' ),
+                array( 'status' => 403 )
+            );
+        }
+
         $slug = sanitize_file_name( $request->get_param( 'slug' ) );
         
         if ( empty( $slug ) ) {
@@ -795,6 +826,14 @@ class Magical_Addons_REST_API {
                 'success' => true,
                 'message' => __( 'Plugin is already active.', 'magical-addons-for-elementor' ),
             ) );
+        }
+
+        if ( ! current_user_can( 'activate_plugin', $plugin_file ) ) {
+            return new WP_Error(
+                'rest_forbidden',
+                __( 'You do not have permission to activate this plugin.', 'magical-addons-for-elementor' ),
+                array( 'status' => 403 )
+            );
         }
 
         $result = activate_plugin( $plugin_file );
@@ -837,7 +876,7 @@ class Magical_Addons_REST_API {
      * @return bool
      */
     private function tb_ready() {
-        return function_exists( 'mg_tb' ) && class_exists( 'MgTB' );
+        return function_exists( 'magical_addons_tb' ) && class_exists( 'Magical_Addons_TB' );
     }
 
     /**
@@ -853,7 +892,7 @@ class Magical_Addons_REST_API {
             return rest_ensure_response( $templates );
         }
 
-        $types = MgTB::get_document_types();
+        $types = Magical_Addons_TB::get_document_types();
 
         $posts = get_posts( array(
             'post_type'      => 'elementor_library',
@@ -868,8 +907,8 @@ class Magical_Addons_REST_API {
             ),
         ) );
 
-        $config = MgTB::get_types_config();
-        $conditions_manager = mg_tb()->conditions;
+        $config = Magical_Addons_TB::get_types_config();
+        $conditions_manager = magical_addons_tb()->conditions;
 
         foreach ( $posts as $post ) {
             $type = get_post_meta( $post->ID, '_elementor_template_type', true );
@@ -899,7 +938,7 @@ class Magical_Addons_REST_API {
                 'layout'      => get_post_meta( $post->ID, '_mgtb_layout', true ),
                 'pageTemplate' => get_post_meta( $post->ID, '_wp_page_template', true ),
                 'editUrl'     => admin_url( 'post.php?post=' . $post->ID . '&action=elementor' ),
-                'previewUrl'  => $document ? mg_tb()->preview->get_preview_url( $document ) : $preview_url,
+                'previewUrl'  => $document ? magical_addons_tb()->preview->get_preview_url( $document ) : $preview_url,
                 'date'        => get_the_date( 'Y-m-d', $post ),
             );
         }
@@ -932,7 +971,7 @@ class Magical_Addons_REST_API {
             );
         }
 
-        $config = $this->tb_ready() ? MgTB::get_types_config() : array();
+        $config = $this->tb_ready() ? Magical_Addons_TB::get_types_config() : array();
         if ( ! isset( $config[ $type ] ) ) {
             return new WP_Error(
                 'invalid_type',
@@ -949,47 +988,18 @@ class Magical_Addons_REST_API {
             );
         }
 
-        // Free version limit: only 1 template allowed per template type.
-        if ( ! MgTB::is_pro() ) {
-            $existing_templates = get_posts( array(
-                'post_type'      => 'elementor_library',
-                'posts_per_page' => 1,
-                'post_status'    => array( 'publish', 'draft' ),
-                'fields'         => 'ids',
-                'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-                    array(
-                        'key'     => '_elementor_template_type',
-                        'value'   => $type,
-                        'compare' => '=',
-                    ),
-                ),
-            ) );
-
-            if ( ! empty( $existing_templates ) ) {
-                return new WP_Error(
-                    'pro_required',
-                    sprintf(
-                        /* translators: %s: template type label */
-                        __( 'You can only create 1 %s template in the free version. Upgrade to Pro for unlimited templates.', 'magical-addons-for-elementor' ),
-                        $config[ $type ]['label']
-                    ),
-                    array( 'status' => 403 )
-                );
-            }
-        }
-
         // Page template: canvas / full width / theme default.
         $valid_templates = array( 'elementor_canvas', 'elementor_header_footer', 'elementor_theme' );
         if ( '' === $page_template || 'default' === $page_template ) {
             $page_template = 'elementor_theme';
         }
         if ( ! in_array( $page_template, $valid_templates, true ) ) {
-            $page_template = MgTB::get_default_page_template( $type );
+            $page_template = Magical_Addons_TB::get_default_page_template( $type );
         }
 
         // Layout must belong to the requested type.
         if ( 'custom' !== $layout ) {
-            $layout_def = MgTB_Layouts::get_layout( $layout );
+            $layout_def = Magical_Addons_TB_Layouts::get_layout( $layout );
             if ( ! $layout_def || $layout_def['type'] !== $type ) {
                 $layout = 'custom';
             }
@@ -1011,11 +1021,11 @@ class Magical_Addons_REST_API {
         update_post_meta( $post_id, '_elementor_edit_mode', 'builder' );
 
         if ( 'custom' !== $layout ) {
-            MgTB_Layouts::import( $post_id, $layout );
+            Magical_Addons_TB_Layouts::import( $post_id, $layout );
         }
 
         if ( $this->tb_ready() ) {
-            mg_tb()->cache->purge();
+            magical_addons_tb()->cache->purge();
         }
 
         return rest_ensure_response( array(
@@ -1041,7 +1051,7 @@ class Magical_Addons_REST_API {
         }
 
         $type = sanitize_key( $request->get_param( 'type' ) );
-        $config = MgTB::get_types_config();
+        $config = Magical_Addons_TB::get_types_config();
 
         if ( ! isset( $config[ $type ] ) ) {
             return new WP_Error(
@@ -1051,7 +1061,7 @@ class Magical_Addons_REST_API {
             );
         }
 
-        return rest_ensure_response( MgTB_Layouts::get_by_type( $type ) );
+        return rest_ensure_response( Magical_Addons_TB_Layouts::get_by_type( $type ) );
     }
 
     /**
@@ -1065,7 +1075,7 @@ class Magical_Addons_REST_API {
             return rest_ensure_response( array( 'types' => array() ) );
         }
 
-        return rest_ensure_response( MgTB::get_settings() );
+        return rest_ensure_response( Magical_Addons_TB::get_settings() );
     }
 
     /**
@@ -1084,7 +1094,7 @@ class Magical_Addons_REST_API {
         }
 
         $params = $request->get_json_params();
-        $settings = MgTB::save_settings( is_array( $params ) ? $params : array() );
+        $settings = Magical_Addons_TB::save_settings( is_array( $params ) ? $params : array() );
 
         return rest_ensure_response( array(
             'success' => true,
@@ -1121,7 +1131,7 @@ class Magical_Addons_REST_API {
         }
 
         if ( $this->tb_ready() ) {
-            mg_tb()->cache->purge();
+            magical_addons_tb()->cache->purge();
         }
 
         return rest_ensure_response( array(
@@ -1141,7 +1151,7 @@ class Magical_Addons_REST_API {
             return rest_ensure_response( array( 'groups' => array() ) );
         }
 
-        $tree   = mg_tb()->conditions->get_tree();
+        $tree   = magical_addons_tb()->conditions->get_tree();
         $groups = array();
 
         foreach ( $tree as $name => $node ) {
@@ -1163,7 +1173,7 @@ class Magical_Addons_REST_API {
 
         return rest_ensure_response( array(
             'groups'    => $groups,
-            'conflicts' => mg_tb()->conditions->get_conflicts(),
+            'conflicts' => magical_addons_tb()->conditions->get_conflicts(),
         ) );
     }
 
@@ -1179,15 +1189,6 @@ class Magical_Addons_REST_API {
                 'module_missing',
                 __( 'Theme Builder module is not loaded.', 'magical-addons-for-elementor' ),
                 array( 'status' => 500 )
-            );
-        }
-
-        // Custom display conditions require Pro.
-        if ( ! MgTB::is_pro() ) {
-            return new WP_Error(
-                'pro_required',
-                __( 'Custom display conditions are available in Magical Addons Pro.', 'magical-addons-for-elementor' ),
-                array( 'status' => 403 )
             );
         }
 
@@ -1240,18 +1241,18 @@ class Magical_Addons_REST_API {
             update_post_meta( $id, '_elementor_conditions', array_values( array_unique( $clean ) ) );
         }
 
-        mg_tb()->cache->purge();
+        magical_addons_tb()->cache->purge();
 
         $instances = array();
         foreach ( $clean as $condition ) {
-            $instances[] = mg_tb()->conditions->get_condition_label( $condition );
+            $instances[] = magical_addons_tb()->conditions->get_condition_label( $condition );
         }
 
         return rest_ensure_response( array(
             'success'    => true,
             'conditions' => array_values( array_unique( $clean ) ),
             'instances'  => $instances,
-            'conflicts'  => mg_tb()->conditions->get_conflicts(),
+            'conflicts'  => magical_addons_tb()->conditions->get_conflicts(),
             'message'    => __( 'Display conditions saved.', 'magical-addons-for-elementor' ),
         ) );
     }
@@ -1265,17 +1266,17 @@ class Magical_Addons_REST_API {
     public function get_tb_status( $request ) {
         $status = array(
             'elementorActive'  => did_action( 'elementor/loaded' ) > 0,
-            'elementorProTB'   => $this->tb_ready() && MgTB::is_elementor_pro_tb(),
-            'postsDisplay'     => $this->tb_ready() ? MgTB_Dependency::posts_display_status() : 'not-installed',
-            'types'            => $this->tb_ready() ? MgTB::get_types_config() : array(),
+            'elementorProTB'   => $this->tb_ready() && Magical_Addons_TB::is_elementor_pro_tb(),
+            'postsDisplay'     => $this->tb_ready() ? Magical_Addons_TB_Dependency::posts_display_status() : 'not-installed',
+            'types'            => $this->tb_ready() ? Magical_Addons_TB::get_types_config() : array(),
             'counts'           => array(),
-            'settings'         => $this->tb_ready() ? MgTB::get_settings() : array( 'types' => array() ),
-            'isPro'            => $this->tb_ready() ? MgTB::is_pro() : false,
+            'settings'         => $this->tb_ready() ? Magical_Addons_TB::get_settings() : array( 'types' => array() ),
+            'isPro'            => $this->tb_ready() ? Magical_Addons_TB::is_pro() : false,
             'proUrl'           => 'https://wpthemespace.com/product/magical-addons-pro/',
         );
 
         if ( $status['elementorActive'] && $this->tb_ready() ) {
-            $counts = array_fill_keys( array_keys( MgTB::get_document_types() ), 0 );
+            $counts = array_fill_keys( array_keys( Magical_Addons_TB::get_document_types() ), 0 );
             $posts  = get_posts( array(
                 'post_type'      => 'elementor_library',
                 'posts_per_page' => -1,
@@ -1284,7 +1285,7 @@ class Magical_Addons_REST_API {
                 'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                     array(
                         'key'     => '_elementor_template_type',
-                        'value'   => array_keys( MgTB::get_document_types() ),
+                        'value'   => array_keys( Magical_Addons_TB::get_document_types() ),
                         'compare' => 'IN',
                     ),
                 ),

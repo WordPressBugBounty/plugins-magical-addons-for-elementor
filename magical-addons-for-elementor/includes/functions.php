@@ -1,4 +1,9 @@
 <?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 /*
 * Magical addons functions 
 *
@@ -11,10 +16,9 @@ require_once(MAGICAL_ADDON_PATH . '/includes/basic/style-script.php');
 
 
 require_once(MAGICAL_ADDON_PATH . '/includes/helplink.php');
-require_once(MAGICAL_ADDON_PATH . '/includes/extra/customcss.php');
 
 
-function mg_get_allowed_html_tags()
+function magical_addons_get_allowed_html_tags()
 {
     $allowed_html = [
         'b' => [],
@@ -41,9 +45,9 @@ function mg_get_allowed_html_tags()
     return $allowed_html;
 }
 
-function mg_kses_tags($string = '')
+function magical_addons_kses_tags($string = '')
 {
-    return wp_kses($string, mg_get_allowed_html_tags());
+    return wp_kses($string, magical_addons_get_allowed_html_tags());
 }
 /**
  * Check elementor version
@@ -52,7 +56,7 @@ function mg_kses_tags($string = '')
  * @param string $operator
  * @return bool
  */
-function mg_elementor_version_check($operator = '<', $version = '3.5.0')
+function magical_addons_elementor_version_check($operator = '<', $version = '3.5.0')
 {
     return defined('ELEMENTOR_VERSION') && version_compare(ELEMENTOR_VERSION, $version, $operator);
 }
@@ -65,7 +69,7 @@ function mg_elementor_version_check($operator = '<', $version = '3.5.0')
  * @param string $new_icon_id
  * @param array $attributes
  */
-function mg_icons_render($settings = [], $old_icon_id = 'icon', $new_icon_id = 'selected_icon', $attributes = [])
+function magical_addons_icons_render($settings = [], $old_icon_id = 'icon', $new_icon_id = 'selected_icon', $attributes = [])
 {
     // Check if its already migrated
     $migrated = isset($settings['__fa4_migrated'][$new_icon_id]);
@@ -74,7 +78,7 @@ function mg_icons_render($settings = [], $old_icon_id = 'icon', $new_icon_id = '
 
     $attributes['aria-hidden'] = 'true';
 
-    if (mg_elementor_version_check('>=', '2.6.0') && ($is_new || $migrated)) {
+    if (magical_addons_elementor_version_check('>=', '2.6.0') && ($is_new || $migrated)) {
         \Elementor\Icons_Manager::render_icon($settings[$new_icon_id], $attributes);
     } else {
         if (empty($attributes['class'])) {
@@ -86,7 +90,15 @@ function mg_icons_render($settings = [], $old_icon_id = 'icon', $new_icon_id = '
                 $attributes['class'] .= ' ' . $settings[$old_icon_id];
             }
         }
-        printf('<i %s></i>', \Elementor\Utils::render_html_attributes($attributes));
+        echo wp_kses(
+            sprintf('<i %s></i>', \Elementor\Utils::render_html_attributes($attributes)),
+            array(
+                'i' => array(
+                    'class'       => true,
+                    'aria-hidden' => true,
+                ),
+            )
+        );
     }
 }
 
@@ -94,7 +106,7 @@ function mg_icons_render($settings = [], $old_icon_id = 'icon', $new_icon_id = '
  * Plugisn Options value
  * return on/off
  */
-function mg_get_addons_option($option, $default = '')
+function magical_addons_get_option($option, $default = '')
 {
     $options = get_option('magical_addons');
     if (isset($options[$option])) {
@@ -106,7 +118,7 @@ function mg_get_addons_option($option, $default = '')
  * Plugisn Options value
  * return on/off
  */
-function mg_get_extra_option($option, $default = '')
+function magical_addons_get_extra_option($option, $default = '')
 {
     $options = get_option('magical_extra');
     if (isset($options[$option])) {
@@ -119,7 +131,7 @@ function mg_get_extra_option($option, $default = '')
  *  Taxonomy List
  * @return array
  */
-function mgaddons_taxonomy_list($taxonomy = 'category')
+function magical_addons_taxonomy_list($taxonomy = 'category')
 {
     $options = array();
     $terms = get_terms(array(
@@ -139,7 +151,7 @@ function mgaddons_taxonomy_list($taxonomy = 'category')
  * Get Post List
  * return array
  */
-function mgaddons_post_name($post_type = 'post')
+function magical_addons_post_name($post_type = 'post')
 {
     $options = array();
     $options['0'] = __('Select', 'magical-addons-for-elementor');
@@ -159,40 +171,33 @@ function mgaddons_post_name($post_type = 'post')
     return $options;
 }
 
-if (!function_exists('mgp_post_author')) :
-    /**
-     * Prints HTML with meta information for the current author.
-     */
+/**
+ * Prints HTML with meta information for the current author.
+ */
+function magical_addons_post_author()
+{
+    $author_id = get_the_author_meta('ID');
+    $author_name = get_the_author();
+    $author_url = get_author_posts_url($author_id);
 
-    function mgp_post_author()
-    {
-        $author_id = get_the_author_meta('ID');
-        $author_name = get_the_author();
-        $author_url = get_author_posts_url($author_id);
+    $byline = '<span class="mgp-author"><i class="fas fa-user"></i><a class="mgp-author-link ml-1" href="' . esc_url($author_url) . '">' . esc_html($author_name) . '</a></span>';
 
-        $byline = '<span class="mgp-author"><i class="fas fa-user"></i><a class="mgp-author-link ml-1" href="' . esc_url($author_url) . '">' . esc_html($author_name) . '</a></span>';
+    return $byline;
+}
 
-        return $byline;
-    }
-
-endif;
-
-function mg_plugin_homego($plugin)
+function magical_addons_plugin_homego($plugin)
 {
     if ('magical-addons-for-elementor' == $plugin) {
-        wp_redirect(admin_url('admin.php?page=magical-addons'));
-        die();
+        wp_safe_redirect(admin_url('admin.php?page=magical-addons'));
+        exit;
     }
 }
-add_action('activated_plugin', 'mg_plugin_homego');
+add_action('activated_plugin', 'magical_addons_plugin_homego');
 
-
-
-if (!function_exists('mg_plugin_comment_icon')) :
-    /**
-     * Prints HTML with meta information for the categories, tags and comments.
-     */
-   function mg_plugin_comment_icon()
+/**
+ * Prints HTML with meta information for the categories, tags and comments.
+ */
+function magical_addons_plugin_comment_icon()
 {
     if (!post_password_required() && (comments_open() && get_comments_number())) {
         echo '<span class="mgp-comment">';
@@ -221,30 +226,26 @@ if (!function_exists('mg_plugin_comment_icon')) :
         echo '</span>';
     }
 }
-endif;
 
-
-// Youtube video id filtring 
-if (!function_exists('get_mg_youtube_id')) :
-    function get_mg_youtube_id($url)
-    {
-        if (empty($url) || !is_string($url)) {
-            return false;
-        }
-
-        if (preg_match('/(?:youtube(?:-nocookie)?\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?|shorts|live)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $url, $matches)) {
-            return $matches[1];
-        }
-
+// Youtube video id filtering
+function magical_addons_get_youtube_id($url)
+{
+    if (empty($url) || !is_string($url)) {
         return false;
     }
-endif;
+
+    if (preg_match('/(?:youtube(?:-nocookie)?\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?|shorts|live)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/', $url, $matches)) {
+        return $matches[1];
+    }
+
+    return false;
+}
 /**
  * Check if WPForms is activated
  *
  * @return bool
  */
-function mg_is_wpforms_activated()
+function magical_addons_is_wpforms_activated()
 {
     return class_exists('\WPForms\WPForms');
 }
@@ -253,11 +254,11 @@ function mg_is_wpforms_activated()
  *
  * @return array
  */
-function mg_get_wpforms()
+function magical_addons_get_wpforms()
 {
     $forms = [];
 
-    if (mg_is_wpforms_activated()) {
+    if (magical_addons_is_wpforms_activated()) {
         $_forms = get_posts([
             'post_type' => 'wpforms',
             'post_status' => 'publish',
@@ -276,7 +277,7 @@ function mg_get_wpforms()
 /*
 * contact form 7 function
 */
-function mg_is_cf7_activated()
+function magical_addons_is_cf7_activated()
 {
     return class_exists('\WPCF7');
 }
@@ -285,11 +286,11 @@ function mg_is_cf7_activated()
  *
  * @return array
  */
-function mg_get_cf7_forms()
+function magical_addons_get_cf7_forms()
 {
     $forms = [];
 
-    if (mg_is_cf7_activated()) {
+    if (magical_addons_is_cf7_activated()) {
         $_forms = get_posts([
             'post_type'      => 'wpcf7_contact_form',
             'post_status'    => 'publish',
@@ -309,7 +310,7 @@ function mg_get_cf7_forms()
 /**
  * @return mixed
  */
-function mg_get_current_user_display_name()
+function magical_addons_get_current_user_display_name()
 {
     $user = wp_get_current_user();
     $name = 'user';
@@ -326,7 +327,7 @@ function mg_get_current_user_display_name()
  * @return void
  */
 
-function mg_show_plugin_missing_alert($plugin)
+function magical_addons_show_plugin_missing_alert($plugin)
 {
     if (current_user_can('activate_plugins') && $plugin) {
         $alert_style = 'margin: 1rem; padding: 1rem 1.25rem; border-left: 5px solid #f5c848; color: #856404; background-color: #fff3cd;';
@@ -359,7 +360,7 @@ function mg_show_plugin_missing_alert($plugin)
  * @param $class
  * @return string
  */
-function mg_sanitize_html_class_param($class)
+function magical_addons_sanitize_html_class_param($class)
 {
     $classes   = !empty($class) ? explode(' ', $class) : [];
     $sanitized = [];
@@ -376,7 +377,7 @@ function mg_sanitize_html_class_param($class)
  * @param $class
  * @return string
  */
-function mg_do_shortcode($tag, array $atts = [], $content = null)
+function magical_addons_do_shortcode($tag, array $atts = [], $content = null)
 {
     global $shortcode_tags;
     if (!isset($shortcode_tags[$tag])) {
@@ -389,118 +390,120 @@ function mg_do_shortcode($tag, array $atts = [], $content = null)
  * Get Post List
  * return array
  */
-if (!function_exists('mg_display_posts_name')) {
-    function mg_display_posts_name($post_type = 'post')
-    {
-        $options = array();
-        $options['0'] = __('Select', 'magical-addons-for-elementor');
-        $all_post = array(
-            'posts_per_page' => 200,
-            'post_status'    => 'publish',
-            'post_type'      => $post_type,
-            'orderby'        => 'title',
-            'order'          => 'ASC',
-            'no_found_rows'  => true,
-        );
-        $post_terms = get_posts($all_post);
-        if (!empty($post_terms) && !is_wp_error($post_terms)) {
-            foreach ($post_terms as $term) {
-                $options[$term->ID] = $term->post_title;
-            }
+function magical_addons_display_posts_name($post_type = 'post')
+{
+    $options = array();
+    $options['0'] = __('Select', 'magical-addons-for-elementor');
+    $all_post = array(
+        'posts_per_page' => 200,
+        'post_status'    => 'publish',
+        'post_type'      => $post_type,
+        'orderby'        => 'title',
+        'order'          => 'ASC',
+        'no_found_rows'  => true,
+    );
+    $post_terms = get_posts($all_post);
+    if (!empty($post_terms) && !is_wp_error($post_terms)) {
+        foreach ($post_terms as $term) {
+            $options[$term->ID] = $term->post_title;
         }
-        return $options;
     }
+    return $options;
 }
 
-
 /**
- * All avilable menu query 
+ * All avilable menu query
  * Magical addons
  * @return [array]
  */
-if (!function_exists('mg_addons_get_available_menus')) {
-    function mg_addons_get_available_menus()
-    {
-        $menus = [];
+function magical_addons_get_available_menus()
+{
+    $menus = [];
 
-        $get_menus = wp_get_nav_menus();
-        if (!empty($get_menus)) {
-            $menus = wp_list_pluck($get_menus, 'name', 'slug');
-        }
-        return $menus;
+    $get_menus = wp_get_nav_menus();
+    if (!empty($get_menus)) {
+        $menus = wp_list_pluck($get_menus, 'name', 'slug');
     }
+    return $menus;
 }
+
 /**
  * Get MailChimp list
  *
  * @since 1.0.0
  */
-if (!function_exists('mg_mailchimp_lists')) {
-
-    function mg_mailchimp_lists()
-    {
-        $api_key = mg_get_extra_option('mg_mailchimp_api');
-        if (empty($api_key)) {
-            return [];
-        }
-
-        $transient_key = 'mg_mc_lists_' . md5($api_key);
-        $cached_lists  = get_transient($transient_key);
-        if (false !== $cached_lists && is_array($cached_lists)) {
-            return $cached_lists;
-        }
-
-        $lists = [];
-        $response = wp_safe_remote_get('https://' . substr(
-            $api_key,
-            strpos($api_key, '-') + 1
-        ) . '.api.mailchimp.com/3.0/lists/?fields=lists.id,lists.name&count=1000', [
-            'headers' => [
-                'Content-Type' => 'application/json',
-                'Authorization' => 'Basic ' . base64_encode('user:' . $api_key),
-            ],
-            'timeout' => 15,
-        ]);
-
-        if (!is_wp_error($response)) {
-            $data = json_decode(wp_remote_retrieve_body($response));
-
-            if (!empty($data) && !empty($data->lists)) {
-                $lists[''] = __('Select One', 'magical-addons-for-elementor');
-
-                for ($i = 0; $i < count($data->lists); $i++) {
-                    $lists[$data->lists[$i]->id] = $data->lists[$i]->name;
-                }
-                set_transient($transient_key, $lists, HOUR_IN_SECONDS);
-            }
-        }
-
-        return $lists;
+function magical_addons_mailchimp_lists()
+{
+    $api_key = magical_addons_get_extra_option('mg_mailchimp_api');
+    if (empty($api_key) || strpos($api_key, '-') === false) {
+        return [];
     }
+
+    $dc = substr($api_key, strrpos($api_key, '-') + 1);
+    if (!preg_match('/^[a-z0-9]+$/i', $dc)) {
+        return [];
+    }
+
+    $transient_key = 'mg_mc_lists_' . md5($api_key);
+    $cached_lists  = get_transient($transient_key);
+    if (false !== $cached_lists && is_array($cached_lists)) {
+        return $cached_lists;
+    }
+
+    $lists = [];
+    $response = wp_safe_remote_get('https://' . $dc . '.api.mailchimp.com/3.0/lists/?fields=lists.id,lists.name&count=1000', [
+        'headers' => [
+            'Content-Type' => 'application/json',
+            'Authorization' => 'Basic ' . base64_encode('user:' . $api_key),
+        ],
+        'timeout' => 15,
+    ]);
+
+    if (!is_wp_error($response)) {
+        $data = json_decode(wp_remote_retrieve_body($response));
+
+        if (!empty($data) && !empty($data->lists)) {
+            $lists[''] = __('Select One', 'magical-addons-for-elementor');
+
+            for ($i = 0; $i < count($data->lists); $i++) {
+                $lists[$data->lists[$i]->id] = $data->lists[$i]->name;
+            }
+            set_transient($transient_key, $lists, HOUR_IN_SECONDS);
+        }
+    }
+
+    return $lists;
 }
+
 /**
  * MailChimp Form
  *
  * @since   1.0.0
  */
-if (!function_exists('mg_mc_form')) {
-
-    function mg_mc_form()
+function magical_addons_mc_form()
     {
-        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'mgchamp')) {
+        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'magical_addons_mc_nonce')) {
             wp_die();
         }
 
-        $api_key = mg_get_extra_option('mg_mailchimp_api');
-        if (empty($api_key)) {
+        $api_key = magical_addons_get_extra_option('mg_mailchimp_api');
+        if (empty($api_key) || strpos($api_key, '-') === false) {
             wp_send_json([
                 'status' => esc_html__('Mailchimp API key is not configured.', 'magical-addons-for-elementor'),
             ]);
             wp_die();
         }
 
+        $dc = substr($api_key, strrpos($api_key, '-') + 1);
+        if (!preg_match('/^[a-z0-9]+$/i', $dc)) {
+            wp_send_json([
+                'status' => esc_html__('Invalid Mailchimp API key format.', 'magical-addons-for-elementor'),
+            ]);
+            wp_die();
+        }
+
         $list_id = isset($_POST['listId']) ? sanitize_text_field(wp_unslash($_POST['listId'])) : '';
-        $valid_lists = mg_mailchimp_lists();
+        $valid_lists = magical_addons_mailchimp_lists();
 
         // Verify that list_id belongs to the site's approved Mailchimp account lists
         if (empty($list_id) || empty($valid_lists) || !array_key_exists($list_id, $valid_lists)) {
@@ -526,11 +529,8 @@ if (!function_exists('mg_mc_form')) {
             'LNAME' => !empty($lname) ? $lname : '',
         );
 
-        $response = wp_remote_post(
-            'https://' . substr($api_key, strpos(
-                $api_key,
-                '-'
-            ) + 1) . '.api.mailchimp.com/3.0/lists/' . $list_id . '/members/' . md5(strtolower($email)),
+        $response = wp_safe_remote_post(
+            'https://' . $dc . '.api.mailchimp.com/3.0/lists/' . $list_id . '/members/' . md5(strtolower($email)),
             [
                 'method' => 'PUT',
                 'headers' => [
@@ -568,15 +568,12 @@ if (!function_exists('mg_mc_form')) {
         wp_die();
     }
 
-    add_action('wp_ajax_mg_mc_form', 'mg_mc_form');
-    add_action('wp_ajax_nopriv_mg_mc_form', 'mg_mc_form');
-}
+    add_action('wp_ajax_magical_addons_mc_form', 'magical_addons_mc_form');
+    add_action('wp_ajax_nopriv_magical_addons_mc_form', 'magical_addons_mc_form');
 
-if (!function_exists('mg_site_protocol')) {
-    function mg_site_protocol()
-    {
-        return is_ssl() ? 'https://' : 'http://';
-    }
+function magical_addons_site_protocol()
+{
+    return is_ssl() ? 'https://' : 'http://';
 }
 
 
@@ -646,55 +643,30 @@ function magical_addons_all_widgets()
     return $mgwidgets;
 }
 
-// widget help pro link 
-if (!function_exists('mg_goprolink')) :
-    function mg_goprolink($texts)
-    {
-        ob_start();
 
-?>
-        <div class="elementor-nerd-box">
-            <img class="elementor-nerd-box-icon" src="<?php echo esc_url(ELEMENTOR_ASSETS_URL . 'images/go-pro.svg'); ?>" />
-            <div class="elementor-nerd-box-title"><?php echo esc_html($texts['title']); ?></div>
-            <div class="elementor-nerd-box-message"><?php echo esc_html($texts['massage']); ?></div>
-            <?php
-            // Show a `Go Pro` button only if the user doesn't have Pro.
-            if ($texts['link']) { ?>
-                <a class="elementor-nerd-box-link elementor-button elementor-button-default elementor-button-go-pro" href="<?php echo esc_url($texts['link']); ?>" target="_blank">
-                    <?php echo esc_html__('🚀 UPGRADE NOW — Start at $21/yr', 'magical-addons-for-elementor'); ?>
-                </a>
-            <?php } ?>
-        </div>
-        <?php
-        return ob_get_clean();
+function magical_addons_elementor_template_list($text = '')
+{
+    if (empty($text)) {
+        $text = __('Select Template', 'magical-addons-for-elementor');
     }
-endif;
-
-if (!function_exists('mg_elementor_template_list')) :
-    function mg_elementor_template_list($text = '')
-    {
-        if (empty($text)) {
-            $text = __('Select Template', 'magical-addons-for-elementor');
+    $templates = get_posts(
+        array(
+            'post_type' => 'elementor_library',
+            'numberposts' => -1,
+            'post_status' => 'publish',
+        )
+    );
+    $template_items = [];
+    $template_items['select'] = $text;
+    if (!empty($templates) && did_action('elementor/loaded')) {
+        foreach ($templates as $template) {
+            $template_items[$template->ID] = esc_html($template->post_title);
         }
-        $templates = get_posts(
-            array(
-                'post_type' => 'elementor_library',
-                'numberposts' => -1,
-                'post_status' => 'publish',
-            )
-        );
-        $template_items = [];
-        $template_items['select'] = $text;
-        if (!empty($templates) && did_action('elementor/loaded')) {
-            foreach ($templates as $template) {
-                $template_items[$template->ID] = esc_html($template->post_title);
-            }
-        }
-        return $template_items;
     }
-endif;
+    return $template_items;
+}
 
-function magical_el_template_list_desc($section = ' ', $vid_link = '#')
+function magical_addons_el_template_list_desc($section = ' ', $vid_link = '#')
 {
     $help_main = '';
     if (did_action('elementor/loaded')) {
@@ -714,7 +686,7 @@ function magical_el_template_list_desc($section = ' ', $vid_link = '#')
 }
 
 
-function mg_validate_html_tag($tag, $default_tag = 'h2', $allowed_tags = array()) {
+function magical_addons_validate_html_tag($tag, $default_tag = 'h2', $allowed_tags = array()) {
     // Use the provided whitelist or fall back to a predefined set of safe tags
     $safe_tags = !empty($allowed_tags) ? $allowed_tags : array(
         'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p'

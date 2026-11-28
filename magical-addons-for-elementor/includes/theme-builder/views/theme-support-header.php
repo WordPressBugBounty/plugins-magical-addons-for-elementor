@@ -28,11 +28,11 @@ wp_body_open();
 /**
  * Fires right after the body opens in the Theme Builder header shell.
  */
-do_action( 'mgtb/before_header' );
+do_action( 'magical_addons_tb/before_header' );
 
-mg_tb()->locations->do_location( 'header' );
+magical_addons_tb()->locations->do_location( 'header' );
 
 /**
  * Fires after the header location was printed.
  */
-do_action( 'mgtb/after_header' );
+do_action( 'magical_addons_tb/after_header' );

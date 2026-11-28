@@ -41,10 +41,10 @@ class Current_Date_Time_Tag extends Tag {
 				'default' => 'default',
 				'options' => [
 					'default'          => esc_html__('Default (WordPress)', 'magical-addons-for-elementor'),
-					'F j, Y'           => date('F j, Y'),
-					'Y-m-d'            => date('Y-m-d'),
-					'Y-m-d H:i'        => date('Y-m-d H:i'),
-					'g:i a'            => date('g:i a'),
+					'F j, Y'           => wp_date('F j, Y'),
+					'Y-m-d'            => wp_date('Y-m-d'),
+					'Y-m-d H:i'        => wp_date('Y-m-d H:i'),
+					'g:i a'            => wp_date('g:i a'),
 					'custom'           => esc_html__('Custom', 'magical-addons-for-elementor'),
 				],
 			]

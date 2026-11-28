@@ -9,9 +9,9 @@ if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly.
 }
 
-class mg_ScrollTop extends Widget_Base
+class Magical_Addons_Scroll_Top_Widget extends Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     public function get_name()
     {
         return 'mgscrolltop';

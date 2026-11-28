@@ -1,17 +1,16 @@
 <?php
 
+if (!defined('ABSPATH')) exit; // Exit if accessed directly
+
 use Elementor\Controls_Manager;
 use Elementor\Icons_Manager;
 use Elementor\Repeater;
 
 require_once(MAGICAL_ADDON_PATH . '/includes/widgets/nav-menu/nav-walker.php');
 
-
-if (!defined('ABSPATH')) exit; // Exit if accessed directly
-
-class MG_Addon_navMenu extends \Elementor\Widget_Base
+class Magical_Addons_Nav_Menu_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -109,14 +108,14 @@ class MG_Addon_navMenu extends \Elementor\Widget_Base
             ]
         );
 
-        if (!empty(mg_addons_get_available_menus())) {
+        if (!empty(magical_addons_get_available_menus())) {
             $this->add_control(
                 'inline_menu_slug',
                 [
                     'label'   => esc_html__('Menu', 'magical-addons-for-elementor'),
                     'type'    => Controls_Manager::SELECT,
-                    'options' => mg_addons_get_available_menus(),
-                    'default' => !empty(mg_addons_get_available_menus()) ? array_keys(mg_addons_get_available_menus())[0] : '',
+                    'options' => magical_addons_get_available_menus(),
+                    'default' => !empty(magical_addons_get_available_menus()) ? array_keys(magical_addons_get_available_menus())[0] : '',
                     'save_default' => true,
                     'separator' => 'after',
                     'description' => sprintf(
@@ -1003,7 +1002,7 @@ class MG_Addon_navMenu extends \Elementor\Widget_Base
                 'fallback_cb' => '__return_empty_string',
                 'depth' => 2,
                 'container' => '',
-                'walker' => new Mg_Addons_Walker_Nav_Menu(),
+                'walker' => new Magical_Addons_Walker_Nav_Menu(),
                 'custom_data' => [
                     'icon' => $customdata,
                 ]

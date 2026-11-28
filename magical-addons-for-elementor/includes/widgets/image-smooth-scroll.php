@@ -19,9 +19,9 @@ if (!defined('ABSPATH')) {
  * Scroll Image Widget
  */
 
-class MgAddon_imgSmoothScroll extends \Elementor\Widget_Base
+class Magical_Addons_Img_Smooth_Scroll_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 
 	/**
 	 * Get widget name.

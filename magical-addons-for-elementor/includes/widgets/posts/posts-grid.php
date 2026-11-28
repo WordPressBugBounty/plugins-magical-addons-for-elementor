@@ -1,10 +1,14 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 require_once __DIR__ . '/trait-mg-posts-query-controls.php';
 
-class mgPostGridWidget extends \Elementor\Widget_Base
+class Magical_Addons_Post_Grid_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink, Mg_Posts_Query_Controls_Trait;
+    use Magical_Addons_Pro_Help_Link, Magical_Addons_Posts_Query_Controls_Trait;
     /**
      * Get widget name.
      *
@@ -126,7 +130,7 @@ class mgPostGridWidget extends \Elementor\Widget_Base
                 'type' => \Elementor\Controls_Manager::SELECT2,
                 'label_block' => true,
                 'multiple' => true,
-                'options' => mgaddons_post_name(),
+                'options' => magical_addons_post_name(),
                 'condition' => [
                     'mgpg_query_source' => 'custom',
                     'mgpg_posts_filter' => 'show_byid',
@@ -168,7 +172,7 @@ class mgPostGridWidget extends \Elementor\Widget_Base
                 'type' => \Elementor\Controls_Manager::SELECT2,
                 'label_block' => true,
                 'multiple' => true,
-                'options' => mgaddons_taxonomy_list(),
+                'options' => magical_addons_taxonomy_list(),
                 'condition' => [
                     'mgpg_query_source' => 'custom',
                     'mgpg_posts_filter!' => 'show_byid',
@@ -1689,7 +1693,7 @@ class mgPostGridWidget extends \Elementor\Widget_Base
     {
         if ($settings['mgpg_show_title']) :
             echo '<a class="mgp-title-link" href="' . esc_url(get_the_permalink()) . '">';
-            printf('<%1$s class="mgp-ptitle">%2$s</%1$s>', mg_validate_html_tag($settings['mgpg_title_tag'], 'h4'), esc_html(wp_trim_words(get_the_title(), $settings['mgpg_crop_title'])));
+            printf('<%1$s class="mgp-ptitle">%2$s</%1$s>', tag_escape(magical_addons_validate_html_tag($settings['mgpg_title_tag'], 'h4')), esc_html(wp_trim_words(get_the_title(), $settings['mgpg_crop_title'])));
             echo '</a>';
         endif;
     }
@@ -1731,7 +1735,7 @@ class mgPostGridWidget extends \Elementor\Widget_Base
             echo '<div class="mgp-meta mgp-ms2 mt-3 text-right">';
             echo '<div class="row">';
             if ($settings['mgpg_author_show']) :
-                echo '<div class="col-auto">' . wp_kses_post(mgp_post_author()) . '</div>';
+                echo '<div class="col-auto">' . wp_kses_post(magical_addons_post_author()) . '</div>';
             endif;
             if ($settings['mgpg_date_show']) :
                 echo '<div class="col-auto ml-auto text-right"><span class="mgp-time"><i class="fas fa-clock"></i>' . esc_html(get_the_date('d M Y')) . '</span></div>';
@@ -1740,7 +1744,7 @@ class mgPostGridWidget extends \Elementor\Widget_Base
         else:
             echo '<div class="mgp-meta mb-3">';
             if ($settings['mgpg_author_show']) {
-                echo wp_kses_post(mgp_post_author());
+                echo wp_kses_post(magical_addons_post_author());
             }
             if ($settings['mgpg_date_show']) :
                 echo '<span class="mgp-time"><i class="fas fa-calendar-alt"></i>' . esc_html(get_the_date('d M Y')) . '</span>';
@@ -1763,12 +1767,14 @@ class mgPostGridWidget extends \Elementor\Widget_Base
             // Retrieve necessary settings
             $icon_position = !empty($settings['mgpg_btn_icon_position']) ? $settings['mgpg_btn_icon_position'] : 'right';
             $icon = $this->render_elementor_icon($settings['mgpg_btn_icon']); // Use the helper function to safely retrieve the icon
-            $button_text = !empty($settings['mgpg_btn_title']) ? mg_kses_tags($settings['mgpg_btn_title']) :  __('Read More', 'magical-addons-for-elementor');
+            $button_text = !empty($settings['mgpg_btn_title']) ? magical_addons_kses_tags($settings['mgpg_btn_title']) :  __('Read More', 'magical-addons-for-elementor');
             // Sanitize the button target attribute to prevent XSS
             $button_target = !empty($settings['mgpg_btn_target']) ? esc_attr($settings['mgpg_btn_target']) : '_self';
 
             // Render the button
-            echo '<a href="' . esc_url(get_the_permalink()) . '" target="' . esc_attr($button_target) . '" aria-label="' . esc_attr(sprintf(__('%1$s: %2$s', 'magical-addons-for-elementor'), $button_text, get_the_title())) . '" ';
+            /* translators: 1: button text, 2: post title */
+            $aria_btn_label = sprintf( __('%1$s: %2$s', 'magical-addons-for-elementor'), wp_strip_all_tags( $button_text ), get_the_title() );
+            echo '<a href="' . esc_url(get_the_permalink()) . '" target="' . esc_attr($button_target) . '" aria-label="' . esc_attr( $aria_btn_label ) . '" ';
             $this->print_render_attribute_string('mgpg_btn_title');
             echo '>';
 

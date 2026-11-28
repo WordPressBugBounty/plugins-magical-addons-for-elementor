@@ -1,4 +1,7 @@
 <?php
+if (!defined('ABSPATH')) {
+    exit; // Exit if accessed directly.
+}
 
 /**
  *  assets management class for magical elementor 
@@ -7,7 +10,7 @@
  */
 
 
-class mgAssetsManagement
+class Magical_Addons_Assets_Management
 {
 
 
@@ -25,15 +28,17 @@ class mgAssetsManagement
     public static function frontend_style_register()
     {
         // swiper style
+        if (!wp_style_is('swiper', 'registered')) {
+            wp_register_style(
+                'swiper',
+                MAGICAL_ADDON_ASSETS . 'widget-assets/swiper/swiper-bundle.min.css',
+                [],
+                '11.1.1',
+                'all'
+            );
+        }
         wp_register_style(
-            'swiper',
-            MAGICAL_ADDON_ASSETS . 'widget-assets/swiper/swiper.min.css',
-            [],
-            '8.4.5',
-            'all'
-        );
-        wp_register_style(
-            'swiper-style',
+            'magical-addons-swiper-style',
             MAGICAL_ADDON_ASSETS . 'widget-assets/slider/mgs-style.css',
             [],
             MAGICAL_ADDON_VERSION,
@@ -49,7 +54,7 @@ class mgAssetsManagement
         );
         // image compear
         wp_register_style(
-            'twentytwenty-style',
+            'magical-addons-twentytwenty-style',
             MAGICAL_ADDON_ASSETS . 'widget-assets/twentytwenty/twentytwenty.css',
             [],
             MAGICAL_ADDON_VERSION,
@@ -180,7 +185,7 @@ class mgAssetsManagement
     public static function frontend_scripts_register()
     {
         $ajax_url = admin_url('admin-ajax.php');
-        $mg_nonce = wp_create_nonce('mgchamp');
+        $mg_nonce = wp_create_nonce('magical_addons_mc_nonce');
         // Count down JS
         wp_register_script(
             "mg-flipclock",
@@ -224,7 +229,7 @@ class mgAssetsManagement
 
         // swiper activation JS (uses Elementor's native swiper)
         wp_register_script(
-            'swiper-active',
+            'magical-addons-swiper-active',
             MAGICAL_ADDON_URL . 'assets/widget-assets/slider/mgs-main.js',
             ['jquery', 'swiper'],
             MAGICAL_ADDON_VERSION,
@@ -232,38 +237,15 @@ class mgAssetsManagement
         );
         // Sharer JS
         wp_register_script(
-            'tooltipster',
-            MAGICAL_ADDON_ASSETS . 'js/tooltipstar.min.js',
-            ['jquery'],
-            MAGICAL_ADDON_VERSION,
-            true
-        );
-        // image loader
-        wp_register_script(
-            'imagesloaded',
-            MAGICAL_ADDON_ASSETS . 'js/images-loaded.js',
-            ['jquery'],
-            MAGICAL_ADDON_VERSION,
-            true
-        );
-        // Sharer JS
-        wp_register_script(
-            'sharer-js',
+            'magical-addons-sharer',
             MAGICAL_ADDON_ASSETS . 'widget-assets/share/sharer.min.js',
             ['jquery'],
             MAGICAL_ADDON_VERSION,
             true
         );
-        // Sharer JS
+        // Snap SVG
         wp_register_script(
-            'jquery.waypoints',
-            MAGICAL_ADDON_ASSETS . 'js/jquery.waypoints.min.js',
-            ['jquery'],
-            '4.0.1',
-            true
-        );
-        wp_register_script(
-            'snap-svg',
+            'magical-addons-snap-svg',
             MAGICAL_ADDON_ASSETS . 'widget-assets/pie-chart/snap.svg-min.js',
             ['jquery'],
             MAGICAL_ADDON_VERSION,
@@ -272,13 +254,13 @@ class mgAssetsManagement
         // Paichart JS
         wp_register_script(
             'mgpiechart',
-            MAGICAL_ADDON_ASSETS . 'widget-assets/pie-chart/jquery.listtopie.min.js',
+            MAGICAL_ADDON_ASSETS . 'widget-assets/pie-chart/jquery.listtopie.js',
             ['jquery'],
             MAGICAL_ADDON_VERSION,
             false
         );
         wp_register_script(
-            'listtopie-active',
+            'magical-addons-listtopie-active',
             MAGICAL_ADDON_ASSETS . 'widget-assets/pie-chart/listtopie-active.js',
             ['jquery'],
             MAGICAL_ADDON_VERSION,
@@ -286,16 +268,16 @@ class mgAssetsManagement
         );
 
         wp_register_script(
-            'event-move',
+            'magical-addons-event-move',
             MAGICAL_ADDON_ASSETS . 'widget-assets/twentytwenty/jquery.event.move.js',
             ['jquery'],
             MAGICAL_ADDON_VERSION,
             true
         );
         wp_register_script(
-            'twentytwenty',
+            'magical-addons-twentytwenty',
             MAGICAL_ADDON_ASSETS . 'widget-assets/twentytwenty/jquery.twentytwenty.js',
-            ['jquery', 'event-move'],
+            ['jquery', 'magical-addons-event-move'],
             MAGICAL_ADDON_VERSION,
             true
         );
@@ -350,45 +332,18 @@ class mgAssetsManagement
         );
         wp_register_script(
             'mg-mailchimp',
-            MAGICAL_ADDON_ASSETS . 'widget-assets/mailchimp/mailchimp.min.js',
+            MAGICAL_ADDON_ASSETS . 'widget-assets/mailchimp/mailchimp.js',
             ['jquery'],
             MAGICAL_ADDON_VERSION,
             true
         );
         wp_localize_script(
             'mg-mailchimp',
-            'localize',
+            'magicalAddonsMailchimp',
             array(
                 'ajax_url' => $ajax_url,
                 'nonce'    => $mg_nonce,
             )
-        );
-
-        // GSAP Core (bundled locally)
-        wp_register_script(
-            'gsap',
-            MAGICAL_ADDON_ASSETS . 'js/gsap/gsap.min.js',
-            [],
-            '3.12.5',
-            true
-        );
-
-        // GSAP ScrollTrigger Plugin (bundled locally)
-        wp_register_script(
-            'gsap-scrolltrigger',
-            MAGICAL_ADDON_ASSETS . 'js/gsap/ScrollTrigger.min.js',
-            ['gsap'],
-            '3.12.5',
-            true
-        );
-
-        // GSAP Animations Handler
-        wp_register_script(
-            'mg-gsap-animations',
-            MAGICAL_ADDON_ASSETS . 'js/gsap/mg-gsap-animations.js',
-            ['jquery', 'gsap', 'gsap-scrolltrigger'],
-            MAGICAL_ADDON_VERSION,
-            true
         );
 
         // Anything Carousel - Swiper initialization
@@ -440,4 +395,4 @@ class mgAssetsManagement
         );
     }
 }
-mgAssetsManagement::init();
+Magical_Addons_Assets_Management::init();

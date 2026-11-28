@@ -1,9 +1,12 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgAddon_Dual_Heading extends \Elementor\Widget_Base
+class Magical_Addons_Dual_Heading_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -369,34 +372,31 @@ class MgAddon_Dual_Heading extends \Elementor\Widget_Base
 		$mgheader_tag = $this->get_settings('mgheader_tag');
 
 
-		if (!empty($settings['mgheader_link']['url'])) {
-			$this->add_render_attribute('url', 'href', $settings['mgheader_link']['url']);
+		$link_url = !empty($settings['mgheader_link']['url']) ? esc_url($settings['mgheader_link']['url']) : '';
+		if (!empty($link_url)) {
+			$this->add_render_attribute('url', 'href', $link_url);
 
-			if ($settings['mgheader_link']['is_external']) {
+			if (!empty($settings['mgheader_link']['is_external'])) {
 				$this->add_render_attribute('url', 'target', '_blank');
 			}
 
 			if (!empty($settings['mgheader_link']['nofollow'])) {
 				$this->add_render_attribute('url', 'rel', 'nofollow');
 			}
-
-
-?>
-			<a <?php echo $this->get_render_attribute_string('url'); ?>>
-				<<?php echo mg_validate_html_tag($mgheader_tag); ?>>
-					<span <?php echo $this->get_render_attribute_string('mgheading_one'); ?>><?php echo mg_kses_tags($mgheading_one); ?></span>
-					<span <?php echo $this->get_render_attribute_string('mgheading_two'); ?>><?php echo mg_kses_tags($mgheading_two); ?></span>
-				</<?php echo mg_validate_html_tag($mgheader_tag); ?>>
+		?>
+			<a <?php $this->print_render_attribute_string('url'); ?>>
+				<<?php echo tag_escape($mgheader_tag); ?>>
+					<span <?php $this->print_render_attribute_string('mgheading_one'); ?>><?php echo wp_kses_post($mgheading_one); ?></span>
+					<span <?php $this->print_render_attribute_string('mgheading_two'); ?>><?php echo wp_kses_post($mgheading_two); ?></span>
+				</<?php echo tag_escape($mgheader_tag); ?>>
 			</a>
 		<?php
 		} else {
-
 		?>
-			<<?php echo mg_validate_html_tag($mgheader_tag); ?>>
-				<span <?php echo $this->get_render_attribute_string('mgheading_one'); ?>><?php echo mg_kses_tags($mgheading_one); ?></span>
-				<span <?php echo $this->get_render_attribute_string('mgheading_two'); ?>><?php echo mg_kses_tags($mgheading_two); ?></span>
-
-			</<?php echo mg_validate_html_tag($mgheader_tag); ?>>
+			<<?php echo tag_escape($mgheader_tag); ?>>
+				<span <?php $this->print_render_attribute_string('mgheading_one'); ?>><?php echo wp_kses_post($mgheading_one); ?></span>
+				<span <?php $this->print_render_attribute_string('mgheading_two'); ?>><?php echo wp_kses_post($mgheading_two); ?></span>
+			</<?php echo tag_escape($mgheader_tag); ?>>
 		<?php
 		}
 	}

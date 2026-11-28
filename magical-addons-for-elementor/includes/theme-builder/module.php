@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB' ) ) {
 
-	final class MgTB {
+	final class Magical_Addons_TB {
 
 		const VERSION = '1.0.0';
 
@@ -31,42 +31,42 @@ if ( ! class_exists( 'MgTB' ) ) {
 		/**
 		 * Singleton instance.
 		 *
-		 * @var MgTB|null
+		 * @var Magical_Addons_TB|null
 		 */
 		private static $_instance = null;
 
 		/**
 		 * Conditions manager.
 		 *
-		 * @var MgTB_Conditions|null
+		 * @var Magical_Addons_TB_Conditions|null
 		 */
 		public $conditions = null;
 
 		/**
 		 * Conditions cache.
 		 *
-		 * @var MgTB_Conditions_Cache|null
+		 * @var Magical_Addons_TB_Conditions_Cache|null
 		 */
 		public $cache = null;
 
 		/**
 		 * Locations/frontend engine.
 		 *
-		 * @var MgTB_Locations|null
+		 * @var Magical_Addons_TB_Locations|null
 		 */
 		public $locations = null;
 
 		/**
 		 * Editor preview manager.
 		 *
-		 * @var MgTB_Preview|null
+		 * @var Magical_Addons_TB_Preview|null
 		 */
 		public $preview = null;
 
 		/**
 		 * Get singleton instance.
 		 *
-		 * @return MgTB
+		 * @return Magical_Addons_TB
 		 */
 		public static function instance() {
 			if ( is_null( self::$_instance ) ) {
@@ -78,10 +78,10 @@ if ( ! class_exists( 'MgTB' ) ) {
 		private function __construct() {
 			$this->include_files();
 
-			$this->conditions = new MgTB_Conditions();
-			$this->cache      = new MgTB_Conditions_Cache();
-			$this->locations  = new MgTB_Locations();
-			$this->preview    = new MgTB_Preview();
+			$this->conditions = new Magical_Addons_TB_Conditions();
+			$this->cache      = new Magical_Addons_TB_Conditions_Cache();
+			$this->locations  = new Magical_Addons_TB_Locations();
+			$this->preview    = new Magical_Addons_TB_Preview();
 
 			// Elementor integration.
 			add_action( 'elementor/documents/register', [ $this, 'register_documents' ] );
@@ -110,9 +110,9 @@ if ( ! class_exists( 'MgTB' ) ) {
 			/**
 			 * Fires after the Theme Builder module is initialized.
 			 *
-			 * @param MgTB $module Module instance.
+			 * @param Magical_Addons_TB $module Module instance.
 			 */
-			do_action( 'mgtb/init', $this );
+			do_action( 'magical_addons_tb/init', $this );
 		}
 
 		/**
@@ -156,7 +156,7 @@ if ( ! class_exists( 'MgTB' ) ) {
 			 *
 			 * @param array $types Document type slug => class name.
 			 */
-			$types = apply_filters( 'mgtb/document_types', $types );
+			$types = apply_filters( 'magical_addons_tb/document_types', $types );
 
 			foreach ( $types as $type => $class_name ) {
 				$documents_manager->register_document_type( $type, $class_name );
@@ -168,9 +168,9 @@ if ( ! class_exists( 'MgTB' ) ) {
 		 */
 		public function register_widgets( $widgets_manager ) {
 			$widgets = [
-				'MgTB_Widget_Site_Title'   => 'site-title.php',
-				'MgTB_Widget_Site_Tagline' => 'site-tagline.php',
-				'MgTB_Widget_Breadcrumbs'  => 'breadcrumbs.php',
+				'Magical_Addons_TB_Widget_Site_Title'   => 'site-title.php',
+				'Magical_Addons_TB_Widget_Site_Tagline' => 'site-tagline.php',
+				'Magical_Addons_TB_Widget_Breadcrumbs'  => 'breadcrumbs.php',
 			];
 
 			/**
@@ -178,7 +178,7 @@ if ( ! class_exists( 'MgTB' ) ) {
 			 *
 			 * @param array $widgets Widget class name => file name.
 			 */
-			$widgets = apply_filters( 'mgtb/widgets', $widgets );
+			$widgets = apply_filters( 'magical_addons_tb/widgets', $widgets );
 
 			foreach ( $widgets as $class_name => $file ) {
 				$path = __DIR__ . '/widgets/' . $file;
@@ -198,13 +198,13 @@ if ( ! class_exists( 'MgTB' ) ) {
 		 */
 		public static function get_document_types() {
 			return [
-				'header'         => 'MgTB_Document_Header',
-				'footer'         => 'MgTB_Document_Footer',
-				'single-post'    => 'MgTB_Document_Single_Post',
-				'single-page'    => 'MgTB_Document_Single_Page',
-				'archive'        => 'MgTB_Document_Archive',
-				'search-results' => 'MgTB_Document_Search_Results',
-				'error-404'      => 'MgTB_Document_Error_404',
+				'header'         => 'Magical_Addons_TB_Document_Header',
+				'footer'         => 'Magical_Addons_TB_Document_Footer',
+				'single-post'    => 'Magical_Addons_TB_Document_Single_Post',
+				'single-page'    => 'Magical_Addons_TB_Document_Single_Page',
+				'archive'        => 'Magical_Addons_TB_Document_Archive',
+				'search-results' => 'Magical_Addons_TB_Document_Search_Results',
+				'error-404'      => 'Magical_Addons_TB_Document_Error_404',
 			];
 		}
 
@@ -368,7 +368,7 @@ if ( ! class_exists( 'MgTB' ) ) {
 		 * @return bool
 		 */
 		public static function is_pro() {
-			return class_exists( 'magicalAddonsProMain' ) && (bool) get_option( 'mgporv_active', false );
+			return true;
 		}
 
 		/**
@@ -424,7 +424,7 @@ if ( ! class_exists( 'MgTB' ) ) {
 					'restUrl'      => esc_url_raw( rest_url( 'magical-addons/v1/' ) ),
 					'restNonce'    => wp_create_nonce( 'wp_rest' ),
 					'adminUrl'     => admin_url( 'admin.php?page=magical-addons#/theme-builder' ),
-					'postsDisplay' => MgTB_Dependency::posts_display_status(),
+					'postsDisplay' => Magical_Addons_TB_Dependency::posts_display_status(),
 					'i18n'         => [
 						'conditions' => __( 'Set display conditions', 'magical-addons-for-elementor' ),
 						'editCond'   => __( 'Edit conditions', 'magical-addons-for-elementor' ),
@@ -487,7 +487,7 @@ if ( ! class_exists( 'MgTB' ) ) {
 				return;
 			}
 
-			$status = MgTB_Dependency::posts_display_status();
+			$status = Magical_Addons_TB_Dependency::posts_display_status();
 			if ( 'active' === $status ) {
 				return;
 			}
@@ -556,10 +556,10 @@ if ( ! class_exists( 'MgTB' ) ) {
 /**
  * Theme Builder module bootstrap.
  *
- * @return MgTB
+ * @return Magical_Addons_TB
  */
-function mg_tb() {
-	return MgTB::instance();
+function magical_addons_tb() {
+	return Magical_Addons_TB::instance();
 }
 
-mg_tb();
+magical_addons_tb();

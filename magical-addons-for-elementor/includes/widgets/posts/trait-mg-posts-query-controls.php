@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Trait Mg_Posts_Query_Controls_Trait
+ * Trait Magical_Addons_Posts_Query_Controls_Trait
  *
  * Provides query source selection, archive context auto-detection,
  * posts-per-page handling, and pagination controls for Magical Addons posts widgets.
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
  * @package Magical_Addons
  * @subpackage Theme_Builder
  */
-trait Mg_Posts_Query_Controls_Trait
+trait Magical_Addons_Posts_Query_Controls_Trait
 {
     /**
      * Detect the Elementor template document type currently being edited in the editor/preview.
@@ -22,21 +22,25 @@ trait Mg_Posts_Query_Controls_Trait
      */
     protected function get_current_document_template_type()
     {
-        $post_id = 0;
-
-        if (isset($_GET['post'])) {
-            $post_id = absint($_GET['post']);
-        } elseif (isset($_POST['editor_post_id'])) {
-            $post_id = absint($_POST['editor_post_id']);
-        } elseif (isset($_GET['elementor-preview'])) {
-            $post_id = absint($_GET['elementor-preview']);
-        } elseif (class_exists('\Elementor\Plugin') && \Elementor\Plugin::$instance->documents->get_current()) {
+        if (class_exists('\Elementor\Plugin')) {
             $current_doc = \Elementor\Plugin::$instance->documents->get_current();
             if ($current_doc) {
                 return $current_doc->get_name();
             }
+
+            $editor_post_id = 0;
+            if (isset(\Elementor\Plugin::$instance->editor) && method_exists(\Elementor\Plugin::$instance->editor, 'get_post_id')) {
+                $editor_post_id = absint(\Elementor\Plugin::$instance->editor->get_post_id());
+            }
+            if ($editor_post_id > 0) {
+                $doc_type = get_post_meta($editor_post_id, '_elementor_template_type', true);
+                if (!empty($doc_type)) {
+                    return $doc_type;
+                }
+            }
         }
 
+        $post_id = absint(get_the_ID());
         if ($post_id > 0) {
             $doc_type = get_post_meta($post_id, '_elementor_template_type', true);
             if (!empty($doc_type)) {
@@ -64,9 +68,9 @@ trait Mg_Posts_Query_Controls_Trait
             return true;
         }
 
-        // 3. Theme Builder Location check (if MgTB is active)
-        if (class_exists('MgTB_Locations') && method_exists('MgTB_Locations', 'detect_location')) {
-            $location = \MgTB_Locations::detect_location();
+        // 3. Theme Builder Location check (if Magical_Addons_TB is active)
+        if (class_exists('Magical_Addons_TB_Locations') && method_exists('Magical_Addons_TB_Locations', 'detect_location')) {
+            $location = \Magical_Addons_TB_Locations::detect_location();
             if (in_array($location, ['archive', 'search'], true)) {
                 return true;
             }
@@ -190,6 +194,7 @@ trait Mg_Posts_Query_Controls_Trait
                 'default'     => '',
                 'min'         => 1,
                 'max'         => 100,
+                /* translators: %d: number of posts */
                 'placeholder' => sprintf(esc_html__('Default (%d)', 'magical-addons-for-elementor'), get_option('posts_per_page', 10)),
                 'description' => esc_html__('Number of posts to display per page. Leave empty to use WordPress Reading settings.', 'magical-addons-for-elementor'),
                 'condition'   => [

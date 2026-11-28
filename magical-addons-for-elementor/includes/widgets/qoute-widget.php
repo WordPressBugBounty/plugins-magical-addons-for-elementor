@@ -1,9 +1,12 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgBlockquote extends \Elementor\Widget_Base
+class Magical_Addons_Blockquote_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -1093,7 +1096,7 @@ class MgBlockquote extends \Elementor\Widget_Base
 			<div class="mg-quote-imf">
 				<?php if ($mgq_icon_type == 'image') : ?>
 					<figure class="mg-quote-img">
-						<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgq_thumbnail', 'mgq_type_image'); ?>
+						<?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgq_thumbnail', 'mgq_type_image')); ?>
 					</figure>
 				<?php else : ?>
 					<div class="mgq-quote-icon">
@@ -1164,7 +1167,7 @@ class MgBlockquote extends \Elementor\Widget_Base
 			<div class="mgq-author">
 				<?php if ($mgq_icon_type == 'image') : ?>
 					<figure class="mg-quote-img">
-						<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgq_thumbnail', 'mgq_type_image'); ?>
+						<?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgq_thumbnail', 'mgq_type_image')); ?>
 					</figure>
 				<?php else : ?>
 					<div class="mgq-quote-icon">

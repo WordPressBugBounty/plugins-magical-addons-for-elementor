@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Layouts' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Layouts' ) ) {
 
-	class MgTB_Layouts {
+	class Magical_Addons_TB_Layouts {
 
 		/**
 		 * All layout definitions, keyed by template type.
@@ -197,7 +197,7 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 			 *
 			 * @param array $layouts Layout definitions by template type.
 			 */
-			return apply_filters( 'mgtb/layouts', $layouts );
+			return apply_filters( 'magical_addons_tb/layouts', $layouts );
 		}
 
 		/**
@@ -293,7 +293,7 @@ if ( ! class_exists( 'MgTB_Layouts' ) ) {
 			 * @param int    $template_id Template post ID.
 			 * @param string $layout_id   Layout ID.
 			 */
-			do_action( 'mgtb/layout_imported', $template_id, $layout_id );
+			do_action( 'magical_addons_tb/layout_imported', $template_id, $layout_id );
 
 			return true;
 		}

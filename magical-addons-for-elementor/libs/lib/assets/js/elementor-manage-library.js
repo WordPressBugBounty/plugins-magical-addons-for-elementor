@@ -105,8 +105,8 @@
                     type: 'POST',
                     url: ajaxurl,
                     data: {
-                      action: 'xl_tab_reload_template',
-                      nonce: mg_lib_params.nonce,
+                      action: 'magical_addons_library_reload',
+                      nonce: magicalAddonsLibParams.nonce,
                     },
                     success: function(data, textStatus, XMLHttpRequest) {
                         $('.xl-loader').hide();
@@ -206,8 +206,8 @@
                     type: 'POST',
                     url: ajaxurl,
                     data: {
-                      action: 'process_ajax',
-                      nonce: mg_lib_params.nonce,
+                      action: 'magical_addons_library_fetch',
+                      nonce: magicalAddonsLibParams.nonce,
                       data : $data,
                     },
 

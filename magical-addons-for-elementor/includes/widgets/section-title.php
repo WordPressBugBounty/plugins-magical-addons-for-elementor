@@ -3,9 +3,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-class MgAddonSectionTitle extends \Elementor\Widget_Base
+class Magical_Addons_Section_Title_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -1145,19 +1145,19 @@ class MgAddonSectionTitle extends \Elementor\Widget_Base
 					</div>
 				<?php else : ?>
 					<div class="mgsimg mgsb-top text-<?php echo esc_attr($settings['mgsectitle_balign']); ?>">
-						<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgsec_thumbnail', 'mgsec_image'); ?>
+						<?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgsec_thumbnail', 'mgsec_image')); ?>
 					</div>
 				<?php endif; ?>
 			<?php endif; ?>
 			<?php if ($settings['mgsec_subtitle_show'] && $settings['mgsec_subtitle'] && $settings['mgsecsub_position'] == 'top') : ?>
-				<h5 <?php echo $this->get_render_attribute_string('mgsec_subtitle'); ?>><span><?php echo mg_kses_tags($mgsec_subtitle); ?></span></h5>
+				<h5 <?php $this->print_render_attribute_string('mgsec_subtitle'); ?>><span><?php echo wp_kses($mgsec_subtitle, magical_addons_get_allowed_html_tags()); ?></span></h5>
 			<?php endif; ?>
 
 			<?php if ($mgsec_title) : ?>
-				<<?php echo mg_validate_html_tag($mgsectitle_tag); ?> <?php echo $this->get_render_attribute_string('mgsec_title'); ?>><?php echo mg_kses_tags($mgsec_title); ?></<?php echo mg_validate_html_tag($mgsectitle_tag); ?>>
+				<<?php echo tag_escape(magical_addons_validate_html_tag($mgsectitle_tag)); ?> <?php $this->print_render_attribute_string('mgsec_title'); ?>><?php echo wp_kses($mgsec_title, magical_addons_get_allowed_html_tags()); ?></<?php echo tag_escape(magical_addons_validate_html_tag($mgsectitle_tag)); ?>>
 			<?php endif; ?>
 			<?php if ($settings['mgsec_subtitle_show'] && $settings['mgsec_subtitle'] && $settings['mgsecsub_position'] == 'bottom') : ?>
-				<h5 <?php echo $this->get_render_attribute_string('mgsec_subtitle'); ?>><?php echo mg_kses_tags($mgsec_subtitle); ?></h5>
+				<h5 <?php $this->print_render_attribute_string('mgsec_subtitle'); ?>><?php echo wp_kses($mgsec_subtitle, magical_addons_get_allowed_html_tags()); ?></h5>
 			<?php endif; ?>
 			<?php if ($settings['mgsecborder_show'] && $settings['mgsecborder_position'] == 'bottom') : ?>
 				<?php if ($settings['mgsecborder_type'] == 'border') : ?>
@@ -1172,7 +1172,7 @@ class MgAddonSectionTitle extends \Elementor\Widget_Base
 					</div>
 				<?php else : ?>
 					<div class="mgsimg mgsb-top text-<?php echo esc_attr($settings['mgsectitle_balign']); ?>">
-						<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgsec_thumbnail', 'mgsec_image'); ?>
+						<?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgsec_thumbnail', 'mgsec_image')); ?>
 					</div>
 				<?php endif; ?>
 			<?php endif; ?>
@@ -1180,8 +1180,8 @@ class MgAddonSectionTitle extends \Elementor\Widget_Base
 			<?php
 			if ($mgsec_desc && $settings['mgsecdesc_show']) :
 			?>
-				<p <?php echo $this->get_render_attribute_string('mgsec_desc'); ?>>
-					<?php echo mg_kses_tags($mgsec_desc); ?>
+				<p <?php $this->print_render_attribute_string('mgsec_desc'); ?>>
+					<?php echo wp_kses($mgsec_desc, magical_addons_get_allowed_html_tags()); ?>
 				</p>
 			<?php endif; ?>
 

@@ -1,6 +1,10 @@
 <?php
 
-trait mgGlobalButton
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+trait Magical_Addons_Global_Button
 {
     public function mgbutton_icon()
     {
@@ -31,7 +35,7 @@ trait mgGlobalButton
 ?>
         <?php if ($mg_card_btn_use) : ?>
             <?php if ($mg_card_usebtn_icon == 'yes') : ?>
-                <a <?php echo $this->get_render_attribute_string('mg_card_btn_title'); ?>>
+                <a <?php $this->print_render_attribute_string('mg_card_btn_title'); ?>>
                     <?php if ($mg_cardbtn_icon_position == 'left') : ?>
 
                         <span class="left">
@@ -39,14 +43,14 @@ trait mgGlobalButton
                         </span>
 
                     <?php endif; ?>
-                    <span><?php echo mg_kses_tags($mg_card_btn_title); ?></span>
+                    <span><?php echo wp_kses($mg_card_btn_title, magical_addons_get_allowed_html_tags()); ?></span>
                     <?php if ($mg_cardbtn_icon_position == 'right') : ?>
                         <span class="right">
                         <?php \Elementor\Icons_Manager::render_icon( $settings['mg_card_btn_selected_icon'], [ 'aria-hidden' => 'true' ] ); ?></span>
                     <?php endif; ?>
                 </a>
             <?php else : ?>
-                <a <?php echo $this->get_render_attribute_string('mg_card_btn_title'); ?>><?php echo  mg_kses_tags($mg_card_btn_title); ?></a>
+                <a <?php $this->print_render_attribute_string('mg_card_btn_title'); ?>><?php echo wp_kses($mg_card_btn_title, magical_addons_get_allowed_html_tags()); ?></a>
             <?php endif; ?>
         <?php endif; ?>
 

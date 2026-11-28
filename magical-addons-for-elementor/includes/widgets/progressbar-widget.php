@@ -9,9 +9,9 @@ use Elementor\Group_Control_Typography;
 defined('ABSPATH') || die();
 
 
-class MgProgressbar extends \Elementor\Widget_Base
+class Magical_Addons_Progressbar_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -506,7 +506,7 @@ class MgProgressbar extends \Elementor\Widget_Base
 		<div class="mg-progress animate <?php if ($settings['mgp_bganimation_show'] != 'yes'): ?>bganimate-hide<?php endif; ?>" data-percent="<?php echo esc_html($mgp_parcent['size'] . '%'); ?>" data-speed="2000">
 			<div class="mgp-top-text">
 				<?php if ($mgp_title_use == 'yes') : ?>
-					<span <?php echo $this->get_render_attribute_string('mgp_title'); ?>><?php echo mg_kses_tags($mgp_title); ?></span>
+					<span <?php $this->print_render_attribute_string('mgp_title'); ?>><?php echo wp_kses($mgp_title, magical_addons_get_allowed_html_tags()); ?></span>
 				<?php endif; ?>
 				<?php if ($mgp_parcent_show): ?>
 					<div class="mgp-percent"><?php echo esc_html('0%'); ?></div>

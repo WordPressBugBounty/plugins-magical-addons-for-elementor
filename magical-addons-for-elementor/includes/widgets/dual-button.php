@@ -8,10 +8,10 @@ use \Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 
 //mgdb_img_height ,,  Image Height Not worrking
 
-class MgAddon_Dual_Button extends \Elementor\Widget_Base
+class Magical_Addons_Dual_Button_Widget extends \Elementor\Widget_Base
 {
-    use mgGlobalButton;
-    use mgProHelpLink;
+    use Magical_Addons_Global_Button;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -1456,26 +1456,26 @@ class MgAddon_Dual_Button extends \Elementor\Widget_Base
         if (($mg_db_usebtn_icon == 'yes' && $btn == 1) || ($mg_db_usebtn2_icon == 'yes' && $btn == 2)) :
         ?>
             <div class="mg-dual-btn-one">
-                <a <?php echo $this->get_render_attribute_string($btn_attr); ?>>
+                <a <?php $this->print_render_attribute_string($btn_attr); ?>>
                     <?php if ($mg_flipbtn_icon_position == 'left') : ?>
                         <span class="left"><?php \Elementor\Icons_Manager::render_icon($mg_db_btn_selected_icon); ?></span>
 
                     <?php endif; ?>
-                    <span><?php echo mg_kses_tags($mg_db_btn_title); ?></span>
+                    <span><?php echo wp_kses($mg_db_btn_title, magical_addons_get_allowed_html_tags()); ?></span>
                     <?php if ($mg_flipbtn_icon_position == 'right') : ?>
                         <span class="right"><?php \Elementor\Icons_Manager::render_icon($mg_db_btn_selected_icon); ?></span>
 
                     <?php endif; ?>
                 </a>
                 <?php if ($btn == 1 && 'yes' === $settings['mg_db_show_btn_joint']) : ?>
-                    <span class="mg-joint-btn"><?php echo mg_kses_tags($mg_db_btn_con_title); ?></span>
+                    <span class="mg-joint-btn"><?php echo wp_kses($mg_db_btn_con_title, magical_addons_get_allowed_html_tags()); ?></span>
                 <?php endif; ?>
             </div>
         <?php else : ?>
             <div class="mg-dual-btn-one">
-                <a <?php echo $this->get_render_attribute_string($btn_attr); ?>><?php echo  mg_kses_tags($mg_db_btn_title); ?></a>
+                <a <?php $this->print_render_attribute_string($btn_attr); ?>><?php echo wp_kses($mg_db_btn_title, magical_addons_get_allowed_html_tags()); ?></a>
                 <?php if ($btn == 1 && 'yes' === $settings['mg_db_show_btn_joint']) : ?>
-                    <span class="mg-joint-btn"><?php echo mg_kses_tags($mg_db_btn_con_title); ?></span>
+                    <span class="mg-joint-btn"><?php echo wp_kses($mg_db_btn_con_title, magical_addons_get_allowed_html_tags()); ?></span>
                 <?php endif; ?>
             </div>
         <?php endif; ?>

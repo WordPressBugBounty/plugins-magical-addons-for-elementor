@@ -1,9 +1,12 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgAddon_Video_Card extends \Elementor\Widget_Base
+class Magical_Addons_Video_Card_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -124,7 +127,7 @@ class MgAddon_Video_Card extends \Elementor\Widget_Base
 				'type' => \Elementor\Controls_Manager::SWITCHER,
 				'label_on' => __('Yes', 'magical-addons-for-elementor'),
 				'label_off' => __('No', 'magical-addons-for-elementor'),
-				'default' => 'yes',
+				'default' => '',
 			]
 		);
 		$this->add_control(
@@ -137,9 +140,6 @@ class MgAddon_Video_Card extends \Elementor\Widget_Base
 				],
 				'dynamic' => [
 					'active' => true,
-				],
-				'condition' => [
-					'mg_cvideo_thumb_type' => '',
 				],
 			]
 		);
@@ -1221,6 +1221,7 @@ class MgAddon_Video_Card extends \Elementor\Widget_Base
 		$this->add_inline_editing_attributes('mg_vcard_subtitle', 'none');
 		$this->add_render_attribute('mg_vcard_subtitle', 'class', 'mgc-subtitle');
 
+		/* translators: %s: video title */
 		$video_aria_label = !empty($mg_vcard_title) ? sprintf(__('Play video: %s', 'magical-addons-for-elementor'), $mg_vcard_title) : __('Play video', 'magical-addons-for-elementor');
 		$video_thumb_alt = !empty($mg_vcard_title) ? $mg_vcard_title : __('Card Video', 'magical-addons-for-elementor');
 ?>
@@ -1229,10 +1230,13 @@ class MgAddon_Video_Card extends \Elementor\Widget_Base
 			<div class="mg-card-img mgvideo-thumb">
 				<figure>
 					<a class="mgvlight" data-autoplay="true" data-vbtype="video" href="<?php echo esc_url($settings['mg_vcard_video_url']); ?>" aria-label="<?php echo esc_attr($video_aria_label); ?>">
-						<?php if ($mg_cvideo_thumb_type != 'yes') : ?>
-							<?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'mg_cvideo_thumb'); ?>
-						<?php else : ?>
-							<img src="<?php echo esc_url('//img.youtube.com/vi/' . esc_attr(get_mg_youtube_id($settings['mg_vcard_video_url'])) . '/hqdefault.jpg'); ?>" alt="<?php echo esc_attr($video_thumb_alt); ?>" />
+						<?php
+						$thumb_html = \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'mg_cvideo_thumb');
+						if (!empty($thumb_html)) :
+							echo wp_kses_post($thumb_html);
+						else :
+						?>
+							<img src="<?php echo esc_url(MAGICAL_ADDON_ASSETS . 'img/empty-img.jpg'); ?>" alt="<?php echo esc_attr($video_thumb_alt); ?>" />
 						<?php endif; ?>
 						<?php if ($mg_cvideo_playicon) : ?>
 							<div class="mgplay-btn">
@@ -1251,30 +1255,29 @@ class MgAddon_Video_Card extends \Elementor\Widget_Base
 				<div class="mg-card-text">
 					<?php
 					if ($settings['mg_cvideo_subtitle_show'] && $settings['mg_vcard_subtile_position'] == 'top') {
-						echo '<h5 ' . $this->get_render_attribute_string('mg_vcard_subtitle') . '>' . esc_html($settings['mg_vcard_subtitle']) . '</h5>';
+						echo '<h5 ';
+						$this->print_render_attribute_string('mg_vcard_subtitle');
+						echo '>' . esc_html($settings['mg_vcard_subtitle']) . '</h5>';
 					}
 					?>
 					<?php
 					if ($mg_vcard_title) :
-						printf(
-							'<%1$s %2$s>%3$s</%1$s>',
-							mg_validate_html_tag($mg_vcard_title_tag),
-							$this->get_render_attribute_string('mg_vcard_title'),
-							esc_html($mg_vcard_title)
-						);
+						echo '<' . tag_escape(magical_addons_validate_html_tag($mg_vcard_title_tag)) . ' '; $this->print_render_attribute_string('mg_vcard_title'); echo '>' . esc_html($mg_vcard_title) . '</' . tag_escape(magical_addons_validate_html_tag($mg_vcard_title_tag)) . '>';
 					endif;
 					?>
 					<?php
 					if ($settings['mg_cvideo_subtitle_show'] && $settings['mg_vcard_subtile_position'] == 'bottom') {
-						echo '<h5 ' . $this->get_render_attribute_string('mg_vcard_subtitle') . '>' . esc_html($settings['mg_vcard_subtitle']) . '</h5>';
+						echo '<h5 ';
+						$this->print_render_attribute_string('mg_vcard_subtitle');
+						echo '>' . esc_html($settings['mg_vcard_subtitle']) . '</h5>';
 					}
 					?>
 					<?php if ($mg_vcard_desc) : ?>
-						<p <?php echo $this->get_render_attribute_string('mg_vcard_desc'); ?>><?php echo wp_kses_post($mg_vcard_desc); ?></p>
+						<p <?php $this->print_render_attribute_string('mg_vcard_desc'); ?>><?php echo wp_kses_post($mg_vcard_desc); ?></p>
 					<?php endif; ?>
 					<?php if ($mg_vcard_btn_use) : ?>
 						<?php if ($mg_vcard_usebtn_icon == 'yes') : ?>
-							<a <?php echo $this->get_render_attribute_string('mg_vcard_btn_title'); ?>>
+							<a <?php $this->print_render_attribute_string('mg_vcard_btn_title'); ?>>
 								<?php if ($mg_vcardbtn_icon_position == 'left') : ?>
 									<span class="left"><?php \Elementor\Icons_Manager::render_icon($settings['mg_vcard_btn_selected_icon'], ['aria-hidden' => 'true']); ?></span>
 								<?php endif; ?>
@@ -1284,7 +1287,7 @@ class MgAddon_Video_Card extends \Elementor\Widget_Base
 								<?php endif; ?>
 							</a>
 						<?php else : ?>
-							<a <?php echo $this->get_render_attribute_string('mg_vcard_btn_title'); ?>><?php echo esc_html($mg_vcard_btn_title); ?></a>
+							<a <?php $this->print_render_attribute_string('mg_vcard_btn_title'); ?>><?php echo esc_html($mg_vcard_btn_title); ?></a>
 						<?php endif; ?>
 					<?php endif; ?>
 				</div>
@@ -1313,11 +1316,8 @@ class MgAddon_Video_Card extends \Elementor\Widget_Base
 				<div class="mg-card-img mgvideo-thumb">
 					<figure>
 						<a class="mgvlight" data-autoplay="true" data-vbtype="video" href="{{ mg_vcard_video_url }}" aria-label="{{ mg_vcard_title ? 'Play video: ' + mg_vcard_title : 'Play video' }}">
-							<# if (mg_cvideo_thumb_type !=='yes' ) { #>
-								<img src="{{{ mg_image_url }}}" alt="{{ mg_vcard_title ? mg_vcard_title : 'Card Video' }}">
-								<# } else { #>
-									<img src="//img.youtube.com/vi/{{ youtubeId }}/hqdefault.jpg" alt="{{ mg_vcard_title ? mg_vcard_title : 'Card Video' }}" />
-									<# } #>
+							<# var video_thumb_url = mg_image_url ? mg_image_url : '<?php echo esc_url(MAGICAL_ADDON_ASSETS . 'img/empty-img.jpg'); ?>'; #>
+							<img src="{{{ video_thumb_url }}}" alt="{{ mg_vcard_title ? mg_vcard_title : 'Card Video' }}" />
 
 										<# if (mg_cvideo_playicon) { #>
 											<div class="mgplay-btn">

@@ -3,9 +3,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-if ( ! class_exists( 'MgTB_Document_Single_Post' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Document_Single_Post' ) ) {
 
-	class MgTB_Document_Single_Post extends MgTB_Document_Single_Base {
+	class Magical_Addons_TB_Document_Single_Post extends Magical_Addons_TB_Document_Single_Base {
 
 		public static function get_type() {
 			return 'single-post';

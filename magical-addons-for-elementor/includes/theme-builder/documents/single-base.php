@@ -10,9 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Document_Single_Base' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Document_Single_Base' ) ) {
 
-	abstract class MgTB_Document_Single_Base extends MgTB_Document {
+	abstract class Magical_Addons_TB_Document_Single_Base extends Magical_Addons_TB_Document {
 
 		protected static function get_location() {
 			return 'single';

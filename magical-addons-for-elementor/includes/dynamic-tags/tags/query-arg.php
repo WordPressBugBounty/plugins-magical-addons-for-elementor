@@ -53,6 +53,7 @@ class Query_Arg_Tag extends Tag {
 			return;
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading public GET query argument for dynamic tag frontend display.
 		$value = isset($_GET[sanitize_key($param)]) ? sanitize_text_field(wp_unslash($_GET[sanitize_key($param)])) : '';
 		echo esc_html($value);
 	}

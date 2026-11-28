@@ -127,67 +127,64 @@
 (function ($) {
     "use strict";
 
-/* 
-var SkillBars = function SkillHandler($scope) {
-      elementorFrontend.waypoint($scope, function () {
-        $scope.find('.mg-skill-level').each(function () {
-          var $current = $(this),
-              $lt = $current.find('.mg-skill-level-text'),
-              lv = $current.data('level');
-          $current.animate({
-            width: lv + '%'
-          }, 500);
-          $lt.numerator({
-            toValue: lv + '%',
-            duration: 1300,
-            onStep: function onStep() {
-              $lt.append('%');
-            }
-          });
-        });
-      });
-    };
+    var SkillBars = function SkillHandler($scope) {
+        var $skillLevels = $scope.find('.mg-skill-level');
+        if (!$skillLevels.length || !$scope[0]) {
+            return;
+        }
 
-       $(window).on('elementor/frontend/init', function () {
-
-    elementorFrontend.hooks.addAction('frontend/element_ready/mgskillbars.default', SkillBars);
-    
-    }); */
-
-
-	var SkillBars = function SkillHandler($scope) {
-    var $skillLevels = $scope.find('.mg-skill-level');
-
-    new Waypoint({
-        element: $scope[0],
-        handler: function() {
+        var animateSkills = function () {
             $skillLevels.each(function () {
                 var $current = $(this),
                     $lt = $current.find('.mg-skill-level-text'),
-                    lv = $current.data('level');
-                
-                $current.animate({
+                    lv = parseFloat($current.data('level')) || 0;
+
+                $current.stop(true).animate({
                     width: lv + '%'
                 }, 500);
-                
-                $lt.numerator({
-                    toValue: lv + '%',
+
+                $lt.text('0').numerator({
+                    fromValue: 0,
+                    toValue: lv,
                     duration: 1300,
-                    onStep: function onStep() {
+                    onStep: function () {
                         $lt.append('%');
+                    },
+                    onComplete: function () {
+                        $lt.text(lv + '%');
                     }
                 });
             });
-            
-            this.destroy(); // Destroy the waypoint after animation to prevent repeats
-        },
-        offset: 'bottom-in-view' // Trigger when the bottom of the element enters the viewport
-    });
-};
+        };
 
-$(window).on('elementor/frontend/init', function () {
-    elementorFrontend.hooks.addAction('frontend/element_ready/mgskillbars.default', SkillBars);
-});
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        animateSkills();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
 
+            observer.observe($scope[0]);
+        } else {
+            animateSkills();
+        }
+    };
+
+    var registerSkillBars = function () {
+        if (window.elementorFrontend && elementorFrontend.hooks) {
+            elementorFrontend.hooks.addAction('frontend/element_ready/mgskillbars.default', SkillBars);
+        }
+    };
+
+    if (window.elementorFrontend && elementorFrontend.hooks) {
+        registerSkillBars();
+    } else {
+        $(window).on('elementor/frontend/init', registerSkillBars);
+    }
 
 }(jQuery));

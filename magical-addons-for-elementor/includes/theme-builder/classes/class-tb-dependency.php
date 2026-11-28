@@ -14,9 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Dependency' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Dependency' ) ) {
 
-	class MgTB_Dependency {
+	class Magical_Addons_TB_Dependency {
 
 		const SLUG       = 'magical-posts-display';
 		const PLUGIN_FILE = 'magical-posts-display/magical-posts-display.php';

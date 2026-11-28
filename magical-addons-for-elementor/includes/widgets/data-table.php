@@ -21,9 +21,9 @@ use \Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 
 
 
-class mgDataTable extends \Elementor\Widget_Base
+class Magical_Addons_Data_Table_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -1268,9 +1268,9 @@ class mgDataTable extends \Elementor\Widget_Base
 							$this->add_render_attribute($column_repeater_key, 'colspan', $column_cell['column_span']);
 						}
 					?>
-						<th <?php echo $this->get_render_attribute_string($column_repeater_key); ?>>
+						<th <?php $this->print_render_attribute_string($column_repeater_key); ?>>
 							<div class="mg-table--head-column-cell-wrap">
-								<div class="mg-table--head-column-cell-text"><?php echo mg_kses_tags($column_cell['column_name']); ?></div>
+								<div class="mg-table--head-column-cell-text"><?php echo wp_kses($column_cell['column_name'], magical_addons_get_allowed_html_tags()); ?></div>
 								<?php if ($column_cell['column_media'] == 'icon' && !empty($column_cell['column_icons'])) : ?>
 									<div class="mg-table--head-column-cell-icon">
 										<?php Icons_Manager::render_icon($column_cell['column_icons']); ?>
@@ -1284,7 +1284,7 @@ class mgDataTable extends \Elementor\Widget_Base
 									$this->add_render_attribute('column_image', 'title', Control_Media::get_image_title($column_cell['column_image']));
 								?>
 									<div class="mg-table--head-column-cell-icon">
-										<?php echo Group_Control_Image_Size::get_attachment_image_html($column_cell, 'column_thumbnail', 'column_image'); ?>
+										<?php echo wp_kses_post(Group_Control_Image_Size::get_attachment_image_html($column_cell, 'column_thumbnail', 'column_image')); ?>
 									</div>
 								<?php endif; ?>
 							</div>
@@ -1315,15 +1315,15 @@ class mgDataTable extends \Elementor\Widget_Base
 									$this->add_link_attributes($row_link_key, $table_cell[$j]['cell_link']);
 								}
 						?>
-								<td <?php echo $this->get_render_attribute_string($row_span_repeater_key); ?>>
+								<td <?php $this->print_render_attribute_string($row_span_repeater_key); ?>>
 									<div class="mg-table--body-row-cell-wrap">
 										<div class="mg-table--body-row-cell-text">
 											<?php if (!empty($table_cell[$j]['cell_link']['url'])) : ?>
 												<a <?php $this->print_render_attribute_string($row_link_key); ?>>
-													<?php echo mg_kses_tags($table_cell[$j]['title']);  ?>
+													<?php echo wp_kses($table_cell[$j]['title'], magical_addons_get_allowed_html_tags());  ?>
 												</a>
 											<?php else :
-												echo mg_kses_tags($table_cell[$j]['title']);
+												echo wp_kses($table_cell[$j]['title'], magical_addons_get_allowed_html_tags());
 											endif;
 											?>
 										</div>

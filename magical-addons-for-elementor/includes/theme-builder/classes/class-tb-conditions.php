@@ -19,9 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @subpackage Theme_Builder
  */
 
-if ( ! class_exists( 'MgTB_Conditions' ) ) {
+if ( ! class_exists( 'Magical_Addons_TB_Conditions' ) ) {
 
-	class MgTB_Conditions {
+	class Magical_Addons_TB_Conditions {
 
 		/**
 		 * Condition registry tree, built lazily (post types differ per site).
@@ -168,9 +168,9 @@ if ( ! class_exists( 'MgTB_Conditions' ) ) {
 			 * Filters the conditions tree.
 			 *
 			 * @param array           $tree      Condition tree.
-			 * @param MgTB_Conditions $conditions Conditions manager.
+			 * @param Magical_Addons_TB_Conditions $conditions Conditions manager.
 			 */
-			$this->tree = apply_filters( 'mgtb/conditions_tree', $tree, $this );
+			$this->tree = apply_filters( 'magical_addons_tb/conditions_tree', $tree, $this );
 
 			return $this->tree;
 		}
@@ -398,22 +398,27 @@ if ( ! class_exists( 'MgTB_Conditions' ) ) {
 		 */
 		public function get_template_ids_for_location( $location ) {
 			// Forced preview from the admin "Preview" action.
-			if ( isset( $_GET['mgtb_preview_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$preview_id = absint( wp_unslash( $_GET['mgtb_preview_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				if ( $preview_id && current_user_can( 'edit_post', $preview_id ) ) {
+			if ( isset( $_GET['mgtb_preview_id'], $_GET['mgtb_preview_nonce'] ) ) {
+				$preview_id    = absint( wp_unslash( $_GET['mgtb_preview_id'] ) );
+				$preview_nonce = sanitize_text_field( wp_unslash( $_GET['mgtb_preview_nonce'] ) );
+				if (
+					$preview_id
+					&& wp_verify_nonce( $preview_nonce, 'mgtb_preview_' . $preview_id )
+					&& current_user_can( 'edit_post', $preview_id )
+				) {
 					$type   = get_post_meta( $preview_id, '_elementor_template_type', true );
 					$status = get_post_status( $preview_id );
-					if ( MgTB::get_type_location( $type ) === $location && in_array( $status, [ 'publish', 'draft', 'private' ], true ) ) {
+					if ( Magical_Addons_TB::get_type_location( $type ) === $location && in_array( $status, [ 'publish', 'draft', 'private' ], true ) ) {
 						return [ $preview_id ];
 					}
 				}
 			}
 
-			$by_location = mg_tb()->cache->get( $location );
+			$by_location = magical_addons_tb()->cache->get( $location );
 
 			$scores = [];
 			foreach ( $by_location as $template_id => $conditions ) {
-				if ( ! MgTB::is_template_enabled( (int) $template_id ) ) {
+				if ( ! Magical_Addons_TB::is_template_enabled( (int) $template_id ) ) {
 					continue;
 				}
 
@@ -452,7 +457,7 @@ if ( ! class_exists( 'MgTB_Conditions' ) ) {
 			 * @param int[]  $template_ids Sorted template IDs.
 			 * @param string $location     Location name.
 			 */
-			return apply_filters( 'mgtb/template_ids_for_location', $template_ids, $location );
+			return apply_filters( 'magical_addons_tb/template_ids_for_location', $template_ids, $location );
 		}
 
 		/**
@@ -473,7 +478,7 @@ if ( ! class_exists( 'MgTB_Conditions' ) ) {
 		 */
 		public function get_conflicts() {
 			$conflicts = [];
-			$all       = mg_tb()->cache->get_all();
+			$all       = magical_addons_tb()->cache->get_all();
 
 			foreach ( $all as $location => $templates ) {
 				foreach ( $templates as $template_id => $conditions ) {

@@ -2,9 +2,9 @@
 
 if (!defined('ABSPATH')) exit; // Exit if accessed directly
 
-class MgAddon_Tabs extends \Elementor\Widget_Base
+class Magical_Addons_Tabs_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
 
     /**
      * Get widget name.
@@ -893,7 +893,7 @@ class MgAddon_Tabs extends \Elementor\Widget_Base
                                                     <?php \Elementor\Icons_Manager::render_icon($item['mgtab_selected_icon'], ['aria-hidden' => 'true']); ?>
                                                 </span>
                                             <?php endif; ?>
-                                            <span <?php echo $this->get_render_attribute_string($key1); ?>><?php echo mg_kses_tags($item['mgtab_title']); ?></span>
+                                            <span <?php $this->print_render_attribute_string($key1); ?>><?php echo wp_kses($item['mgtab_title'], magical_addons_get_allowed_html_tags()); ?></span>
                                             <?php if ($item['mgtab_icon_show'] == 'yes' && ($settings['mgtab_icon_position'] == 'right' || $settings['mgtab_icon_position'] == 'bottom')) : ?>
                                                 <span class="mgt-icon-<?php echo esc_attr($settings['mgtab_icon_position']); ?>">
                                                     <?php \Elementor\Icons_Manager::render_icon($item['mgtab_selected_icon'], ['aria-hidden' => 'true']); ?>
@@ -921,7 +921,7 @@ class MgAddon_Tabs extends \Elementor\Widget_Base
                                     $this->add_render_attribute($key2, 'class', 'show active');
                                 }
                             ?>
-                                <div <?php echo $this->get_render_attribute_string($key2); ?> id="mgtab<?php echo esc_attr($mgtab_rand . $index); ?>" role="tabpanel" aria-labelledby="mgtab-<?php echo esc_attr($mgtab_rand . $index); ?>-tab"><?php echo wp_kses_post($item['mgtab_content']) ?></div>
+                                <div <?php $this->print_render_attribute_string($key2); ?> id="mgtab<?php echo esc_attr($mgtab_rand . $index); ?>" role="tabpanel" aria-labelledby="mgtab-<?php echo esc_attr($mgtab_rand . $index); ?>-tab"><?php echo wp_kses_post($item['mgtab_content']) ?></div>
 
                             <?php endforeach; ?>
 

@@ -15,9 +15,9 @@ if (!defined('ABSPATH')) {
 /**
  * Content Reveal Widget
  */
-class MgAddon_contentReveal extends \Elementor\Widget_Base
+class Magical_Addons_Content_Reveal_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -162,7 +162,7 @@ class MgAddon_contentReveal extends \Elementor\Widget_Base
 				'label' => __('Choose Template', 'magical-addons-for-elementor'),
 				'type'  => Controls_Manager::SELECT,
 				'default'  => '',
-				'options'  => mg_display_posts_name('elementor_library'),
+				'options'  => magical_addons_display_posts_name('elementor_library'),
 				'condition'             => [
 					'content_type' => 'template',
 				],
@@ -1069,8 +1069,7 @@ class MgAddon_contentReveal extends \Elementor\Widget_Base
 		<div class="mg-content-reveal-container">
 			<div <?php echo wp_kses_post($this->get_render_attribute_string('wrapper')); ?>>
 				<div class="mg-content-reveal-content">
-					<?php echo $this->get_content_type();
-					?>
+					<?php echo wp_kses_post($this->get_content_type()); ?>
 				</div>
 				<?php if ('yes' === $settings['separator']) { ?>
 					<div class="mg-content-reveal-saparator"></div>

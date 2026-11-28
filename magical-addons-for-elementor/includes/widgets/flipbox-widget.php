@@ -1,10 +1,13 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgAddon_Flip_Box extends \Elementor\Widget_Base
+class Magical_Addons_Flip_Box_Widget extends \Elementor\Widget_Base
 {
 
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -2017,7 +2020,7 @@ class MgAddon_Flip_Box extends \Elementor\Widget_Base
 
                     <?php if ($mgf_icon_type == 'image') : ?>
                         <figure>
-                            <?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgf_flip_normal_img'); ?>
+                            <?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgf_flip_normal_img')); ?>
 
                         </figure>
                     <?php else : ?>
@@ -2030,16 +2033,11 @@ class MgAddon_Flip_Box extends \Elementor\Widget_Base
                     <div class="front-details">
                         <?php
                         if ($mg_flip_normal_title) :
-                            printf(
-                                '<%1$s %2$s>%3$s</%1$s>',
-                                mg_validate_html_tag($mg_flip_normal_title_tag),
-                                $this->get_render_attribute_string('mg_flip_normal_title'),
-                                mg_kses_tags($mg_flip_normal_title)
-                            );
+                            echo '<' . tag_escape(magical_addons_validate_html_tag($mg_flip_normal_title_tag)) . ' '; $this->print_render_attribute_string('mg_flip_normal_title'); echo '>' . wp_kses($mg_flip_normal_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_flip_normal_title_tag)) . '>';
                         endif;
                         ?>
                         <?php if ($mg_flip_normal_desc) : ?>
-                            <p <?php echo $this->get_render_attribute_string('mg_flip_normal_desc'); ?>><?php echo wp_kses_post($mg_flip_normal_desc); ?></p>
+                            <p <?php $this->print_render_attribute_string('mg_flip_normal_desc'); ?>><?php echo wp_kses_post($mg_flip_normal_desc); ?></p>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -2048,16 +2046,11 @@ class MgAddon_Flip_Box extends \Elementor\Widget_Base
                 <div class="back-content">
                     <?php
                     if ($mg_flip_hover_title) :
-                        printf(
-                            '<%1$s %2$s>%3$s</%1$s>',
-                            mg_validate_html_tag($mg_flip_hover_title_tag),
-                            $this->get_render_attribute_string('mg_flip_hover_title'),
-                            mg_kses_tags($mg_flip_hover_title)
-                        );
+                        echo '<' . tag_escape(magical_addons_validate_html_tag($mg_flip_hover_title_tag)) . ' '; $this->print_render_attribute_string('mg_flip_hover_title'); echo '>' . wp_kses($mg_flip_hover_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_flip_hover_title_tag)) . '>';
                     endif;
                     ?>
                     <?php if ($mg_flip_hover_desc) : ?>
-                        <p <?php echo $this->get_render_attribute_string('mg_flip_hover_desc'); ?>><?php echo wp_kses_post($mg_flip_hover_desc); ?></p>
+                        <p <?php $this->print_render_attribute_string('mg_flip_hover_desc'); ?>><?php echo wp_kses_post($mg_flip_hover_desc); ?></p>
                     <?php endif; ?>
                     <?php $this->mgf_button($settings); ?>
 
@@ -2115,18 +2108,13 @@ class MgAddon_Flip_Box extends \Elementor\Widget_Base
             <div class="mg-flip-fornted">
                 <div class="mg-flip-image">
                     <figure>
-                        <?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgf_flip_style_two_normal_img'); ?>
+                        <?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'mgf_flip_style_two_normal_img')); ?>
                     </figure>
                 </div>
                 <div class="mg-flip-text">
                     <?php
                     if ($mg_flip_style_two_normal_title) :
-                        printf(
-                            '<%1$s %2$s>%3$s</%1$s>',
-                            mg_validate_html_tag($mg_flip_style_two_normal_title_tag, 'h3'),
-                            $this->get_render_attribute_string('mg_flip_style_two_normal_title'),
-                            mg_kses_tags($mg_flip_style_two_normal_title)
-                        );
+                        echo '<' . tag_escape(magical_addons_validate_html_tag($mg_flip_style_two_normal_title_tag, 'h3')) . ' '; $this->print_render_attribute_string('mg_flip_style_two_normal_title'); echo '>' . wp_kses($mg_flip_style_two_normal_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_flip_style_two_normal_title_tag, 'h3')) . '>';
                     endif;
                     ?>
                 </div>
@@ -2134,16 +2122,11 @@ class MgAddon_Flip_Box extends \Elementor\Widget_Base
             <div class="mg-flip-backend mg-flip-<?php echo esc_attr($mg_flip_style_two_effects); ?>">
                 <?php
                 if ($mg_flip_style_two_hover_title) :
-                    printf(
-                        '<%1$s %2$s>%3$s</%1$s>',
-                        mg_validate_html_tag($mg_flip_style_two_hover_title_tag, 'h1'),
-                        $this->get_render_attribute_string('mg_flip_style_two_hover_title'),
-                        mg_kses_tags($mg_flip_style_two_hover_title)
-                    );
+                    echo '<' . tag_escape(magical_addons_validate_html_tag($mg_flip_style_two_hover_title_tag, 'h1')) . ' '; $this->print_render_attribute_string('mg_flip_style_two_hover_title'); echo '>' . wp_kses($mg_flip_style_two_hover_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_flip_style_two_hover_title_tag, 'h1')) . '>';
                 endif;
                 ?>
                 <?php if ($mg_flip_style_two_hover_desc) : ?>
-                    <p <?php echo $this->get_render_attribute_string('mg_flip_style_two_hover_desc'); ?>><?php echo wp_kses_post($mg_flip_style_two_hover_desc); ?></p>
+                    <p <?php $this->print_render_attribute_string('mg_flip_style_two_hover_desc'); ?>><?php echo wp_kses_post($mg_flip_style_two_hover_desc); ?></p>
                 <?php endif; ?>
 
                 <?php $this->mgf_button($settings); ?>
@@ -2176,18 +2159,18 @@ class MgAddon_Flip_Box extends \Elementor\Widget_Base
         if ($mg_flip_btn_use) :
             if ($mg_flip_usebtn_icon == 'yes') :
         ?>
-                <a <?php echo $this->get_render_attribute_string('mg_flip_btn_title'); ?>>
+                <a <?php $this->print_render_attribute_string('mg_flip_btn_title'); ?>>
                     <?php if ($mg_flipbtn_icon_position == 'left') : ?>
                         <span class="left"><?php \Elementor\Icons_Manager::render_icon($settings['mg_flip_btn_selected_icon']); ?></span>
 
                     <?php endif; ?>
-                    <span><?php echo mg_kses_tags($mg_flip_btn_title); ?></span>
+                    <span><?php echo wp_kses($mg_flip_btn_title, magical_addons_get_allowed_html_tags()); ?></span>
                     <?php if ($mg_flipbtn_icon_position == 'right') : ?>
                         <span class="right"><?php \Elementor\Icons_Manager::render_icon($settings['mg_flip_btn_selected_icon']); ?></span>
                     <?php endif; ?>
                 </a>
             <?php else : ?>
-                <a <?php echo $this->get_render_attribute_string('mg_flip_btn_title'); ?>><?php echo  mg_kses_tags($mg_flip_btn_title); ?></a>
+                <a <?php $this->print_render_attribute_string('mg_flip_btn_title'); ?>><?php echo wp_kses($mg_flip_btn_title, magical_addons_get_allowed_html_tags()); ?></a>
             <?php endif; ?>
         <?php
         endif;

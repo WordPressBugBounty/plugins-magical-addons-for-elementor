@@ -18,9 +18,9 @@ if (!defined('ABSPATH')) {
 /**
  * Image Accordion Widget
  */
-class MgAddon_imgAccordion extends \Elementor\Widget_Base
+class Magical_Addons_Img_Accordion_Widget extends \Elementor\Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 
 	/**
 	 * Get widget name.
@@ -1217,9 +1217,9 @@ class MgAddon_imgAccordion extends \Elementor\Widget_Base
 							<div <?php echo wp_kses_post($this->get_render_attribute_string($content_key)); ?>>
 								<div class="mg-image-accordion-content">
 									<?php $title_tag = $settings['title_html_tag']; ?>
-									<<?php echo mg_validate_html_tag($title_tag); ?> class="mg-image-accordion-title">
+									<<?php echo tag_escape(magical_addons_validate_html_tag($title_tag)); ?> class="mg-image-accordion-title">
 										<?php echo wp_kses_post($item['title']); ?>
-									</<?php echo mg_validate_html_tag($title_tag); ?>>
+									</<?php echo tag_escape(magical_addons_validate_html_tag($title_tag)); ?>>
 									<div class="mg-image-accordion-description">
 										<?php echo wp_kses_post($this->parse_text_editor($item['description'])); ?>
 									</div>

@@ -12,9 +12,9 @@ if (!defined('ABSPATH')) {
 	exit; // Exit if accessed directly.
 }
 
-class MG_Addon_siteLogo extends Widget_Base
+class Magical_Addons_Site_Logo_Widget extends Widget_Base
 {
-	use mgProHelpLink;
+	use Magical_Addons_Pro_Help_Link;
 	/**
 	 * Get widget name.
 	 *
@@ -684,7 +684,7 @@ class MG_Addon_siteLogo extends Widget_Base
 		$this->add_render_attribute('url_attr', 'aria-label', esc_attr($logo_aria_label));
 
 		if ('default' === $settings['url_type']) {
-			$this->add_render_attribute('url_attr', 'href',  home_url('/'));
+			$this->add_render_attribute('url_attr', 'href', esc_url(home_url('/')));
 		} elseif ('custom' === $settings['url_type']) {
 
 			if ($settings['custom_url']['is_external']) {
@@ -692,10 +692,13 @@ class MG_Addon_siteLogo extends Widget_Base
 			}
 
 			if ($settings['custom_url']['nofollow']) {
-				$this->add_render_attribute('url_attr', 'nofollow', '');
+				$this->add_render_attribute('url_attr', 'rel', 'nofollow');
 			}
 
-			$this->add_render_attribute('url_attr', 'href',  $settings['custom_url']['url']);
+			$custom_logo_url = !empty($settings['custom_url']['url']) ? esc_url($settings['custom_url']['url']) : '';
+			if (!empty($custom_logo_url)) {
+				$this->add_render_attribute('url_attr', 'href', $custom_logo_url);
+			}
 		}
 
 
@@ -708,7 +711,7 @@ class MG_Addon_siteLogo extends Widget_Base
 				$hashttps = '';
 				$url = $image_src;
 				$url_protocal = wp_parse_url($url, PHP_URL_SCHEME) . '://';
-				$site_protocal = mg_site_protocol();
+				$site_protocal = magical_addons_site_protocol();
 
 				if ($url_protocal == 'https://' && $site_protocal == 'https://') {
 					$hashttps = true;
@@ -716,7 +719,7 @@ class MG_Addon_siteLogo extends Widget_Base
 
 			?>
 				<?php if (!empty($hashttps)) : ?>
-					<picture <?php echo $this->get_render_attribute_string('image_attr'); ?>>
+					<picture <?php $this->print_render_attribute_string('image_attr'); ?>>
 						<?php if (!empty($mobile_image_src)) : ?>
 							<source media="(max-width: 767px)" srcset="<?php echo esc_url($mobile_image_src); ?>">
 						<?php endif; ?>
@@ -728,15 +731,15 @@ class MG_Addon_siteLogo extends Widget_Base
 						<img src="<?php echo esc_url($image_src); ?>" alt="<?php echo esc_attr(!empty($title) ? $title : get_bloginfo('name')); ?>">
 
 						<?php if ($this->logo_is_linked()) : ?>
-							<a <?php echo $this->get_render_attribute_string('url_attr'); ?>></a>
+							<a <?php $this->print_render_attribute_string('url_attr'); ?>></a>
 						<?php endif; ?>
 					</picture>
 				<?php else : ?>
-					<div <?php echo $this->get_render_attribute_string('image_attr'); ?>>
+					<div <?php $this->print_render_attribute_string('image_attr'); ?>>
 						<img src="<?php echo esc_url($image_src); ?>" alt="<?php echo esc_attr(!empty($title) ? $title : get_bloginfo('name')); ?>">
 
 						<?php if ($this->logo_is_linked()) : ?>
-							<a <?php echo $this->get_render_attribute_string('url_attr'); ?>></a>
+							<a <?php $this->print_render_attribute_string('url_attr'); ?>></a>
 						<?php endif; ?>
 					</div>
 				<?php endif; ?>
@@ -754,7 +757,7 @@ class MG_Addon_siteLogo extends Widget_Base
 					<?php endif; ?>
 				</div>
 				<?php if ($this->logo_is_linked()) : ?>
-					<a <?php echo $this->get_render_attribute_string('url_attr'); ?>></a>
+					<a <?php $this->print_render_attribute_string('url_attr'); ?>></a>
 				<?php endif; ?>
 			<?php endif; ?>
 

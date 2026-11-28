@@ -53,10 +53,10 @@ class Post_Date_Tag extends Tag {
 				'default' => 'default',
 				'options' => [
 					'default' => esc_html__('Default (WordPress)', 'magical-addons-for-elementor'),
-					'F j, Y'  => date('F j, Y'),
-					'Y-m-d'   => date('Y-m-d'),
-					'm/d/Y'   => date('m/d/Y'),
-					'd/m/Y'   => date('d/m/Y'),
+					'F j, Y'  => wp_date('F j, Y'),
+					'Y-m-d'   => wp_date('Y-m-d'),
+					'm/d/Y'   => wp_date('m/d/Y'),
+					'd/m/Y'   => wp_date('d/m/Y'),
 					'custom'  => esc_html__('Custom', 'magical-addons-for-elementor'),
 				],
 			]

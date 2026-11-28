@@ -1,10 +1,13 @@
 <?php
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class MgAddon_Card_Widget extends \Elementor\Widget_Base
+class Magical_Addons_Card_Widget extends \Elementor\Widget_Base
 {
-    use mgGlobalButton;
-    use mgProHelpLink;
+    use Magical_Addons_Global_Button;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -1126,10 +1129,10 @@ class MgAddon_Card_Widget extends \Elementor\Widget_Base
             <?php if ($settings['mg_card_img_show'] && ($mg_card_img['url'] || $mg_card_img['id'])) : ?>
                 <div class="mg-card-img">
                     <figure>
-                        <?php echo \Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'mg_card_img'); ?>
+                        <?php echo wp_kses_post(\Elementor\Group_Control_Image_Size::get_attachment_image_html($settings, 'thumbnail', 'mg_card_img')); ?>
                     </figure>
                     <?php if ($settings['card_badge_use']) : ?>
-                        <span class="mgc-badge mgcb-<?php echo esc_attr($settings['badge_position']); ?>"><?php echo mg_kses_tags($settings['badge_text']); ?></span>
+                        <span class="mgc-badge mgcb-<?php echo esc_attr($settings['badge_position']); ?>"><?php echo wp_kses($settings['badge_text'], magical_addons_get_allowed_html_tags()); ?></span>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
@@ -1137,16 +1140,11 @@ class MgAddon_Card_Widget extends \Elementor\Widget_Base
 
                 <?php
                 if ($mg_card_title) :
-                    printf(
-                        '<%1$s %2$s>%3$s</%1$s>',
-                        mg_validate_html_tag($mg_card_title_tag),
-                        $this->get_render_attribute_string('mg_card_title'),
-                        mg_kses_tags($mg_card_title)
-                    );
+                    echo '<' . tag_escape(magical_addons_validate_html_tag($mg_card_title_tag)) . ' '; $this->print_render_attribute_string('mg_card_title'); echo '>' . wp_kses($mg_card_title, magical_addons_get_allowed_html_tags()) . '</' . tag_escape(magical_addons_validate_html_tag($mg_card_title_tag)) . '>';
                 endif;
                 ?>
                 <?php if ($mg_card_desc) : ?>
-                    <p <?php echo $this->get_render_attribute_string('mg_card_desc'); ?>><?php echo wp_kses_post($mg_card_desc); ?></p>
+                    <p <?php $this->print_render_attribute_string('mg_card_desc'); ?>><?php echo wp_kses_post($mg_card_desc); ?></p>
                 <?php endif; ?>
                 <?php if ($settings['mg_card_btn_use']) : $this->mgbutton_icon(); endif; ?>
 

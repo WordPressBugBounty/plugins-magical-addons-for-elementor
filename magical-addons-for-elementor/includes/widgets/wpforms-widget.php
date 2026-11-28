@@ -12,9 +12,9 @@ use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Typography;
 
 defined('ABSPATH') || die();
-class MG_Addon_WPForm extends \Elementor\Widget_Base
+class Magical_Addons_WPForm_Widget extends \Elementor\Widget_Base
 {
-    use mgProHelpLink;
+    use Magical_Addons_Pro_Help_Link;
     /**
      * Get widget name.
      *
@@ -96,7 +96,7 @@ class MG_Addon_WPForm extends \Elementor\Widget_Base
         $this->start_controls_section(
             '_section_wpforms',
             [
-                'label' => mg_is_wpforms_activated() ? __('WPForms', 'magical-addons-for-elementor') : __(
+                'label' => magical_addons_is_wpforms_activated() ? __('WPForms', 'magical-addons-for-elementor') : __(
                     'Missing Notice',
                     'magical-addons-for-elementor'
                 ),
@@ -104,7 +104,7 @@ class MG_Addon_WPForm extends \Elementor\Widget_Base
             ]
         );
 
-        if (!mg_is_wpforms_activated()) {
+        if (!magical_addons_is_wpforms_activated()) {
 
             $this->add_control(
                 '_wpforms_missing_notice',
@@ -114,7 +114,7 @@ class MG_Addon_WPForm extends \Elementor\Widget_Base
                         // translators: %1$s is the plugin name with link, %2$s is the current user display name
                         __('Hello %2$s, looks like %1$s is missing in your site. Please click on the link below and install/activate %1$s. Make sure to refresh this page after installation or activation.', 'magical-addons-for-elementor'),
                         '<a href="' . esc_url(admin_url('plugin-install.php?s=WPForms&tab=search&type=term')) . '" target="_blank" rel="noopener">WPForms</a>',
-                        mg_get_current_user_display_name()
+                        magical_addons_get_current_user_display_name()
                     ),
                     'content_classes' => 'elementor-panel-alert elementor-panel-alert-danger',
                 ]
@@ -135,7 +135,7 @@ class MG_Addon_WPForm extends \Elementor\Widget_Base
                     'label' => __('Select Your Form', 'magical-addons-for-elementor'),
                     'type' => Controls_Manager::SELECT,
                     'label_block' => true,
-                    'options' => ['' => __('Select a WPForm', 'magical-addons-for-elementor')] + (is_array($forms = \mg_get_wpforms()) ? $forms : []),
+                    'options' => ['' => __('Select a WPForm', 'magical-addons-for-elementor')] + (is_array($forms = \magical_addons_get_wpforms()) ? $forms : []),
                 ]
             );
         }
@@ -692,15 +692,16 @@ class MG_Addon_WPForm extends \Elementor\Widget_Base
 
     protected function render()
     {
-        if (!mg_is_wpforms_activated()) {
-            mg_show_plugin_missing_alert(esc_html__('WPForms', 'magical-addons-for-elementor'));
+        if (!magical_addons_is_wpforms_activated()) {
+            magical_addons_show_plugin_missing_alert(esc_html__('WPForms', 'magical-addons-for-elementor'));
             return;
         }
 
         $settings = $this->get_settings_for_display();
 
         if (!empty($settings['form_id'])) {
-            echo mg_do_shortcode('wpforms', [
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WPForms handles its own output sanitization.
+            echo magical_addons_do_shortcode('wpforms', [
                 'id' => esc_attr($settings['form_id']),
             ]);
         }
